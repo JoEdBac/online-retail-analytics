@@ -1,0 +1,44 @@
+country_key,country_name,region,market
+1,Australia,Asia-Pacific,International
+2,Austria,European Union,International
+3,Bahrain,Middle East & Africa,International
+4,Belgium,European Union,International
+5,Bermuda,Americas,International
+6,Brazil,Americas,International
+7,Canada,Americas,International
+8,Channel Islands,United Kingdom,Domestic
+9,Cyprus,European Union,International
+10,Czechia,European Union,International
+11,Denmark,European Union,International
+12,EU (country not specified),European Union,International
+13,Finland,European Union,International
+14,France,European Union,International
+15,Germany,European Union,International
+16,Greece,European Union,International
+17,Hong Kong,Asia-Pacific,International
+18,Iceland,Other Europe,International
+19,Ireland,European Union,International
+20,Israel,Middle East & Africa,International
+21,Italy,European Union,International
+22,Japan,Asia-Pacific,International
+23,Lebanon,Middle East & Africa,International
+24,Lithuania,European Union,International
+25,Malta,European Union,International
+26,Netherlands,European Union,International
+27,Nigeria,Middle East & Africa,International
+28,Norway,Other Europe,International
+29,Poland,European Union,International
+30,Portugal,European Union,International
+31,Saudi Arabia,Middle East & Africa,International
+32,Singapore,Asia-Pacific,International
+33,South Africa,Middle East & Africa,International
+34,South Korea,Asia-Pacific,International
+35,Spain,European Union,International
+36,Sweden,European Union,International
+37,Switzerland,Other Europe,International
+38,Thailand,Asia-Pacific,International
+39,United Arab Emirates,Middle East & Africa,International
+40,United Kingdom,United Kingdom,Domestic
+41,United States,Americas,International
+42,Unknown,Unknown,Unknown
+43,West Indies,Americas,International
