@@ -16,4 +16,5 @@ testpaths = ["tests"]
 markers = [
     "unit: fast tests on synthetic frames",
     "integration: tests that read the built data layers",
+    "powerbi: DAX tests against the model open in Power BI Desktop",
 ]
