@@ -1,0 +1,137 @@
+table dim_customer
+	lineageTag: c3d7089e-be93-5e69-b273-819204e01fdb
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 89e560e9-c069-5bf9-8b70-bfdc12375893
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e4fe0ae1-084d-5013-bfc7-b4d6495cb16d
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_label
+		dataType: string
+		lineageTag: feaa974a-3c77-5e24-a1f3-0db2cba326ed
+		summarizeBy: none
+		sourceColumn: customer_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column home_country
+		dataType: string
+		lineageTag: 9369e313-580c-5a26-bf29-f1247b6d7085
+		summarizeBy: none
+		sourceColumn: home_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_order_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 785142e6-da9c-5145-9aa1-040ceee2dc9e
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: af8f76bc-1947-5063-af2c-dd554a752451
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_order_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fa82e5d8-a879-5528-8da6-767e8fd10272
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifetime_orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 3ef9229f-f92f-54fd-8c9f-b76daa51d91e
+		summarizeBy: none
+		sourceColumn: lifetime_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifetime_gross_sales
+		dataType: double
+		formatString: \£#,0
+		lineageTag: 229b619c-ddb2-55ec-a570-88715af748be
+		summarizeBy: none
+		sourceColumn: lifetime_gross_sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency_days
+		dataType: int64
+		formatString: 0
+		lineageTag: bb7cbc08-a6aa-52eb-9268-b7f554d6f851
+		summarizeBy: none
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column r_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b61e6d5-ce05-5775-997c-bebfde93b3de
+		summarizeBy: none
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column f_score
+		dataType: int64
+		formatString: 0
+		lineageTag: a46e1fd7-1585-5e36-b33f-ed40ea8f97ff
+		summarizeBy: none
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column m_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 53a339ad-fdc5-5084-ab64-d9c6e3627a9b
+		summarizeBy: none
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column rfm_segment
+		dataType: string
+		lineageTag: f40ae862-43dc-52e9-9014-0cf893294916
+		summarizeBy: none
+		sourceColumn: rfm_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(GoldFolder & "\dim_customer.parquet")),
+				    Kept = Table.SelectColumns(Source, {"customer_key", "customer_id", "customer_label", "home_country", "first_order_date", "cohort_month", "last_order_date", "lifetime_orders", "lifetime_gross_sales", "recency_days", "r_score", "f_score", "m_score", "rfm_segment"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"customer_key", Int64.Type}, {"customer_id", Int64.Type}, {"customer_label", type text}, {"home_country", type text}, {"first_order_date", type datetime}, {"cohort_month", type datetime}, {"last_order_date", type datetime}, {"lifetime_orders", Int64.Type}, {"lifetime_gross_sales", type number}, {"recency_days", Int64.Type}, {"r_score", Int64.Type}, {"f_score", Int64.Type}, {"m_score", Int64.Type}, {"rfm_segment", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

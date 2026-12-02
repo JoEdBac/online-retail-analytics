@@ -1,0 +1,138 @@
+table fact_sales
+	lineageTag: 1031835f-9017-53c5-b6f4-48207bcb9033
+
+	column sales_line_id
+		dataType: int64
+		isHidden
+		lineageTag: c56e1ba0-0ee3-536f-9419-24ea4462c73a
+		summarizeBy: none
+		sourceColumn: sales_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_no
+		dataType: string
+		lineageTag: c4f02f6a-0f23-513c-8fdd-279cf5f50110
+		summarizeBy: none
+		sourceColumn: invoice_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_type
+		dataType: string
+		lineageTag: a209d3cc-69dd-523b-b516-db8ef4e99210
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: c91e9bc7-1fd0-5ea6-9743-404c4128629a
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column invoice_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: dc5f45b4-1ca3-5788-b0c5-b44b86f5485e
+		summarizeBy: none
+		sourceColumn: invoice_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		lineageTag: 22ac1488-b56e-5a0e-9718-6e71b72b6d65
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 5bc61e59-5f59-5fdd-8a5d-6d835be2a1e5
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_key
+		dataType: int64
+		isHidden
+		lineageTag: b666f8a0-bcf4-5f3f-a18e-5e2230b0ddb7
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 07a4feba-07e8-55b2-af7f-917d38b43674
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		formatString: \£#,0.00
+		lineageTag: 131be57d-3955-5a2d-8329-1574c7bfe6da
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_amount
+		dataType: double
+		formatString: \£#,0.00
+		lineageTag: 78c554e9-52e5-5691-b332-488910364dc8
+		summarizeBy: sum
+		sourceColumn: line_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_sales_amount
+		dataType: double
+		formatString: \£#,0.00
+		lineageTag: ab90f676-34eb-53e2-a59b-91f655b6db32
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column returns_amount
+		dataType: double
+		formatString: \£#,0.00
+		lineageTag: 2d584c11-5408-50e3-b6a0-02fd6bc8b9ae
+		summarizeBy: sum
+		sourceColumn: returns_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_sold
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4a7b35b0-f350-5e9e-b967-99b29c5f675e
+		summarizeBy: sum
+		sourceColumn: units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(GoldFolder & "\fact_sales.parquet")),
+				    Kept = Table.SelectColumns(Source, {"sales_line_id", "invoice_no", "transaction_type", "date_key", "invoice_datetime", "customer_key", "product_key", "country_key", "quantity", "unit_price", "line_amount", "gross_sales_amount", "returns_amount", "units_sold"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"sales_line_id", Int64.Type}, {"invoice_no", type text}, {"transaction_type", type text}, {"date_key", Int64.Type}, {"invoice_datetime", type datetime}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"country_key", Int64.Type}, {"quantity", Int64.Type}, {"unit_price", type number}, {"line_amount", type number}, {"gross_sales_amount", type number}, {"returns_amount", type number}, {"units_sold", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

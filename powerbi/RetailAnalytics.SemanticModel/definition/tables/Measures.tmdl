@@ -1,0 +1,251 @@
+table Measures
+	lineageTag: 83380cc4-4b69-5309-a947-b92eb292a1e7
+
+	/// Merchandise value on sale invoices. Excludes postage, fees, adjustments and gift vouchers.
+	measure 'Gross Sales' = SUM ( fact_sales[gross_sales_amount] )
+		formatString: \£#,0
+		displayFolder: 1 Sales
+		lineageTag: 9f6d30a9-8228-57e6-8d12-0c23cd6f4119
+
+	/// Merchandise value on cancellation invoices (prefix C), shown as a positive amount.
+	measure 'Returns' = SUM ( fact_sales[returns_amount] )
+		formatString: \£#,0
+		displayFolder: 1 Sales
+		lineageTag: 0ce0be43-f8d9-5ed7-9da4-e4b9ec9b150d
+
+	/// Gross Sales minus Returns.
+	measure 'Net Sales' = [Gross Sales] - [Returns]
+		formatString: \£#,0
+		displayFolder: 1 Sales
+		lineageTag: 8fdf07a4-d350-5e64-ba9f-85814dcd66cf
+
+	/// Distinct sale invoices containing at least one merchandise line.
+	measure 'Orders' = CALCULATE ( DISTINCTCOUNT ( fact_sales[invoice_no] ), fact_sales[gross_sales_amount] <> 0 )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 3640986b-c0cb-5589-b828-da00802d07ed
+
+	/// Gross Sales / Orders.
+	measure 'Avg Order Value' = DIVIDE ( [Gross Sales], [Orders] )
+		formatString: \£#,0.00
+		displayFolder: 1 Sales
+		lineageTag: 9957609d-f1c2-55e9-8205-51398284bf97
+
+	/// Merchandise units on sale invoices.
+	measure 'Units Sold' = SUM ( fact_sales[units_sold] )
+		formatString: #,0
+		displayFolder: 1 Sales
+		lineageTag: 7ead72cb-3450-556d-ac57-ee178999eba9
+
+	/// Units Sold / Orders.
+	measure 'Avg Units per Order' = DIVIDE ( [Units Sold], [Orders] )
+		formatString: #,0.0
+		displayFolder: 1 Sales
+		lineageTag: 580d29e4-6371-5a14-8069-10ba155892d3
+
+	/// Returns / Gross Sales.
+	measure 'Return Rate' = DIVIDE ( [Returns], [Gross Sales] )
+		formatString: 0.00%
+		displayFolder: 1 Sales
+		lineageTag: a9a71b1b-80b4-5985-9ccd-844184e9a966
+
+	/// Share of the net sales visible under the current slicers.
+	measure 'Net Sales % of Selection' = DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 1 Sales
+		lineageTag: adc0e30e-5bb9-535b-9fc0-d741b1b6f71a
+
+	/// Identified customers with at least one merchandise sale. Guest lines are excluded.
+	measure 'Active Customers' = CALCULATE ( DISTINCTCOUNT ( fact_sales[customer_key] ), fact_sales[gross_sales_amount] <> 0, fact_sales[customer_key] <> -1 )
+		formatString: #,0
+		displayFolder: 2 Customers
+		lineageTag: 0036d83c-cd3d-5d6e-8d39-309bd09717ea
+
+	/// Active customers whose first-ever order falls in the selected period. Dec 2009 is the first month of data, so every customer is new then.
+	measure 'New Customers' =
+			VAR _from = MIN ( dim_date[date] )
+			VAR _to = MAX ( dim_date[date] )
+			VAR _buyers =
+			    CALCULATETABLE (
+			        VALUES ( fact_sales[customer_key] ),
+			        fact_sales[gross_sales_amount] <> 0,
+			        fact_sales[customer_key] <> -1
+			    )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            _buyers,
+			            VAR _first = LOOKUPVALUE ( dim_customer[first_order_date], dim_customer[customer_key], fact_sales[customer_key] )
+			            RETURN _first >= _from && _first <= _to
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 2 Customers
+		lineageTag: 49b2c77e-2b4b-5437-bdd6-3f92540355c2
+
+	/// Active customers whose first order was before the selected period.
+	measure 'Returning Customers' = [Active Customers] - [New Customers]
+		formatString: #,0
+		displayFolder: 2 Customers
+		lineageTag: 689af9c0-7fb6-5f1c-ab4f-a37415446c33
+
+	/// Returning Customers / Active Customers.
+	measure 'Returning Customer Rate' = DIVIDE ( [Returning Customers], [Active Customers] )
+		formatString: 0.0%
+		displayFolder: 2 Customers
+		lineageTag: ce3bcf11-3389-5524-a066-94f52d17882f
+
+	/// Gross Sales on lines with a customer id.
+	measure 'Identified Sales' = CALCULATE ( [Gross Sales], fact_sales[customer_key] <> -1 )
+		formatString: \£#,0
+		displayFolder: 2 Customers
+		lineageTag: a1fd2606-28a6-5289-b3fc-705c2cff2695
+
+	/// Share of gross sales that can be attributed to a known customer.
+	measure 'Identified Sales Share' = DIVIDE ( [Identified Sales], [Gross Sales] )
+		formatString: 0.0%
+		displayFolder: 2 Customers
+		lineageTag: 47f99909-255f-5aad-837b-f28c7d81ce76
+
+	/// Identified Sales / Active Customers.
+	measure 'Sales per Customer' = DIVIDE ( [Identified Sales], [Active Customers] )
+		formatString: \£#,0
+		displayFolder: 2 Customers
+		lineageTag: 5327022d-a458-5df6-9605-f90df7142083
+
+	/// Orders by identified customers / Active Customers.
+	measure 'Orders per Customer' = DIVIDE ( CALCULATE ( [Orders], fact_sales[customer_key] <> -1 ), [Active Customers] )
+		formatString: #,0.00
+		displayFolder: 2 Customers
+		lineageTag: 3abf8472-5d7b-5957-987a-95b7c229d801
+
+	/// 1 when the whole prior-year period lies inside the data range (starts 1 Dec 2009).
+	measure 'Prior Year Available' =
+			VAR _dataStart = CALCULATE ( MIN ( dim_date[date] ), ALL ( dim_date ) )
+			RETURN IF ( EDATE ( MIN ( dim_date[date] ), -12 ) >= _dataStart, 1, 0 )
+		formatString: 0
+		displayFolder: 3 Prior year
+		lineageTag: f4470f94-7480-5df0-a786-7e4866206215
+
+	/// Net Sales for the same dates one year earlier. Blank when that period is not fully covered.
+	measure 'Net Sales PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+		formatString: \£#,0
+		displayFolder: 3 Prior year
+		lineageTag: f43b8249-e157-5fe8-87cb-2cfdd61479f7
+
+	/// Relative change vs prior year.
+	measure 'Net Sales YoY %' = DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Prior year
+		lineageTag: d94bf2bb-7197-5f70-b131-d4984bd3d816
+
+	measure 'Orders PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+		formatString: #,0
+		displayFolder: 3 Prior year
+		lineageTag: 897fd286-5b26-5376-b25f-104fbfb1bac5
+
+	measure 'Orders YoY %' = DIVIDE ( [Orders] - [Orders PY], [Orders PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Prior year
+		lineageTag: 567362d7-b1f0-5d25-90fc-1dabce7b5555
+
+	measure 'Avg Order Value PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Avg Order Value], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+		formatString: \£#,0.00
+		displayFolder: 3 Prior year
+		lineageTag: 68fc611b-b330-59f2-85b9-6857aea2824c
+
+	measure 'Avg Order Value YoY %' = DIVIDE ( [Avg Order Value] - [Avg Order Value PY], [Avg Order Value PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Prior year
+		lineageTag: d31de16a-809a-5940-b924-430a05dcfbcc
+
+	measure 'Return Rate PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Return Rate], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+		formatString: 0.00%
+		displayFolder: 3 Prior year
+		lineageTag: 6a8dff9b-edec-5863-b5a9-36da5360c143
+
+	/// Percentage-point change in Return Rate vs prior year.
+	measure 'Return Rate Change (pp)' = IF ( NOT ISBLANK ( [Return Rate PY] ), ( [Return Rate] - [Return Rate PY] ) * 100 )
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 3 Prior year
+		lineageTag: 32c6208a-eb35-5c29-9cc8-8f1879f8ed93
+
+	measure 'Active Customers PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+		formatString: #,0
+		displayFolder: 3 Prior year
+		lineageTag: fde26862-d7c0-5f99-889d-90ac6f6aefb4
+
+	measure 'Active Customers YoY %' = DIVIDE ( [Active Customers] - [Active Customers PY], [Active Customers PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Prior year
+		lineageTag: 889a4496-356b-5dc4-98f5-90adb991ed96
+
+	/// Rank of the country by Net Sales among the countries in the current selection.
+	measure 'Country Rank' = IF ( HASONEVALUE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), [Net Sales] ) )
+		formatString: 0
+		displayFolder: 4 Ranking
+		lineageTag: 813a9f0e-dd5a-5c38-b06d-85130191642d
+
+	/// Rank of the category by Net Sales among the categories in the current selection.
+	measure 'Category Rank' = IF ( HASONEVALUE ( dim_product[product_category] ), RANKX ( ALLSELECTED ( dim_product[product_category] ), [Net Sales] ) )
+		formatString: 0
+		displayFolder: 4 Ranking
+		lineageTag: 99c30e39-058d-5de3-8113-b41d6ede2ff1
+
+	measure 'Net Sales vs PY Label' =
+			VAR _d = [Net Sales YoY %]
+			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+		displayFolder: 5 Labels
+		lineageTag: 9bafc97f-96b5-554e-a681-9bcdd0564710
+
+	measure 'Orders vs PY Label' =
+			VAR _d = [Orders YoY %]
+			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+		displayFolder: 5 Labels
+		lineageTag: 4149c81c-c53a-5e47-b403-1a9ca9259e37
+
+	measure 'AOV vs PY Label' =
+			VAR _d = [Avg Order Value YoY %]
+			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+		displayFolder: 5 Labels
+		lineageTag: f92476fd-b262-5bf1-a675-6e99e0c6bbd8
+
+	measure 'Customers vs PY Label' =
+			VAR _d = [Active Customers YoY %]
+			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+		displayFolder: 5 Labels
+		lineageTag: 5b28858d-fdf1-5249-b528-2661285af995
+
+	measure 'Return Rate vs PY Label' =
+			VAR _d = [Return Rate Change (pp)]
+			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )
+		displayFolder: 5 Labels
+		lineageTag: 324cda93-8321-57fa-848d-f7638d28b7ee
+
+	/// Date range in the current filter context.
+	measure 'Selection Label' =
+			VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
+			VAR _from = FORMAT ( MIN ( dim_date[date] ), "d mmm yyyy" )
+			VAR _to = FORMAT ( MAX ( dim_date[date] ), "d mmm yyyy" )
+			RETURN _from & " – " & _to
+		displayFolder: 5 Labels
+		lineageTag: 316aabc6-805f-5b1c-b603-727f306854d2
+
+	measure 'Drillthrough Category Label' = "Category detail: " & SELECTEDVALUE ( dim_product[product_category], "all categories" )
+		displayFolder: 5 Labels
+		lineageTag: 4e994e3a-bc71-5884-9126-ff527f6d7c27
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: c978d78e-00b9-5cbb-a1d0-55088d08c280
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures = m
+		mode: import
+		source = #table(type table [Placeholder = text], {})
+
+	annotation PBI_ResultType = Table

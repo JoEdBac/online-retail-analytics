@@ -1,0 +1,72 @@
+table dim_product
+	lineageTag: 3693bd2c-c4a0-5b2f-82c6-d6569a843699
+
+	column product_key
+		dataType: int64
+		isHidden
+		lineageTag: 911ec491-7eb0-54f4-8402-bca36fcc99a1
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_code
+		dataType: string
+		lineageTag: 9f172104-fe91-5c47-8e49-0d7c4dd3154b
+		summarizeBy: none
+		sourceColumn: stock_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_description
+		dataType: string
+		lineageTag: d1507586-ca33-5988-b212-3164c8aea82f
+		summarizeBy: none
+		sourceColumn: product_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: a99d267b-326d-57e9-a93a-5cc88ff2d9eb
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_type
+		dataType: string
+		lineageTag: 7e078c60-1647-5bb5-bb98-805ac3e51608
+		summarizeBy: none
+		sourceColumn: line_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_merchandise
+		dataType: boolean
+		lineageTag: 937d76eb-b111-5734-941e-883cd72a0ed4
+		summarizeBy: none
+		sourceColumn: is_merchandise
+
+		annotation SummarizationSetBy = Automatic
+
+	column description_variants
+		dataType: int64
+		formatString: 0
+		lineageTag: 888bc89a-4488-59cb-9354-7eb38544a092
+		summarizeBy: none
+		sourceColumn: description_variants
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(GoldFolder & "\dim_product.parquet")),
+				    Kept = Table.SelectColumns(Source, {"product_key", "stock_code", "product_description", "product_category", "line_type", "is_merchandise", "description_variants"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"product_key", Int64.Type}, {"stock_code", type text}, {"product_description", type text}, {"product_category", type text}, {"line_type", type text}, {"is_merchandise", type logical}, {"description_variants", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

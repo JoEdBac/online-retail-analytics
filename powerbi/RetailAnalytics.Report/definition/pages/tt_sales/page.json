@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "tt_sales",
+  "displayName": "Tooltip · Sales",
+  "displayOption": "ActualSize",
+  "height": 300,
+  "width": 340,
+  "pageBinding": {
+    "name": "tt_binding_tt_sales",
+    "type": "Tooltip",
+    "referenceScope": "Default"
+  },
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode"
+}

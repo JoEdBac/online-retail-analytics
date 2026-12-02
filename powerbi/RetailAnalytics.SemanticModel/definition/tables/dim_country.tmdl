@@ -1,0 +1,47 @@
+table dim_country
+	lineageTag: 710f43de-211f-5bb1-aa00-a52b747b673e
+
+	column country_key
+		dataType: int64
+		isHidden
+		lineageTag: 9ec5a2f9-3e05-5409-9531-08f371ec9e91
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_name
+		dataType: string
+		lineageTag: d5eb605a-d1ea-54fa-b1bb-6c14b67f051f
+		summarizeBy: none
+		sourceColumn: country_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 597e0402-1040-5c81-a4d2-2af9acdba622
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column market
+		dataType: string
+		lineageTag: 43c2252b-3da1-51dd-ba62-ff6f2e5fd1e4
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_country = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(GoldFolder & "\dim_country.parquet")),
+				    Kept = Table.SelectColumns(Source, {"country_key", "country_name", "region", "market"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"country_key", Int64.Type}, {"country_name", type text}, {"region", type text}, {"market", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

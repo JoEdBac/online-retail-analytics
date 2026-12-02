@@ -1,0 +1,132 @@
+table dim_date
+	lineageTag: d7a2ae8b-1c17-5959-9812-f09bbde65459
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 968420d9-f977-51a7-9ff2-d87c901ac3c3
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isKey
+		lineageTag: af5f4dcb-d9cd-560e-ad39-9e6131bd0e0e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8db3b8f0-7e79-5b49-8d48-46fad609b5e2
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: ce58766d-5e70-56dc-bd05-31e15b7497d4
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_quarter
+		dataType: string
+		lineageTag: 16ce70d8-5677-5a3d-9bc9-2e2fba3ebc4d
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 6214bb42-e9b6-51d4-af75-e896dad23646
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short
+		dataType: string
+		lineageTag: d5b18627-9cad-5712-8608-b8365f6a3020
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: b075714c-ccfe-5f8a-99d0-5acb6fc51d3a
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 1beba1e6-a17d-53fe-906a-0f867ca2eabc
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 430ad394-b50d-5464-85ca-895ab37d2735
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e4cedbf-d6c1-5a1c-ba7a-493fe80c9f47
+		summarizeBy: none
+		sourceColumn: day_of_week_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: string
+		lineageTag: 912874f8-1f52-5721-90bb-4934112af9e2
+		summarizeBy: none
+		sourceColumn: day_of_week
+		sortByColumn: day_of_week_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 16cc4db1-c1c2-5ef3-b51d-290cc94b862d
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(GoldFolder & "\dim_date.parquet")),
+				    Kept = Table.SelectColumns(Source, {"date_key", "date", "year", "quarter", "year_quarter", "month_number", "month_short", "year_month", "year_month_key", "month_start", "day_of_week_number", "day_of_week", "is_weekend"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"date_key", Int64.Type}, {"date", type datetime}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"year_quarter", type text}, {"month_number", Int64.Type}, {"month_short", type text}, {"year_month", type text}, {"year_month_key", Int64.Type}, {"month_start", type datetime}, {"day_of_week_number", Int64.Type}, {"day_of_week", type text}, {"is_weekend", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
