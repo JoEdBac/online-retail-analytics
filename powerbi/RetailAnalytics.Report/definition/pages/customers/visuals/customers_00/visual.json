@@ -3,10 +3,10 @@
   "name": "customers_00",
   "position": {
     "x": 24,
-    "y": 6,
+    "y": 10,
     "z": 0,
-    "height": 60,
-    "width": 660,
+    "height": 52,
+    "width": 640,
     "tabOrder": 0
   },
   "visual": {
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Who buys, how often, and where",
+                    "value": "Who is buying, are they coming back, and where are they?",
                     "textStyle": {
                       "fontSize": "9pt",
                       "color": "#6B7280"
@@ -45,7 +45,54 @@
       ]
     },
     "visualContainerObjects": {
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
         {
           "properties": {
             "show": {

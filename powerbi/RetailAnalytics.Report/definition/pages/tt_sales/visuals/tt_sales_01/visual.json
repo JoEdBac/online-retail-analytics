@@ -3,9 +3,9 @@
   "name": "tt_sales_01",
   "position": {
     "x": 8,
-    "y": 36,
+    "y": 34,
     "z": 100,
-    "height": 258,
+    "height": 248,
     "width": 324,
     "tabOrder": 100
   },
@@ -241,6 +241,19 @@
     },
     "visualContainerObjects": {
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
         {
           "properties": {
             "show": {

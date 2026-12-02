@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "customers_09",
   "position": {
-    "x": 520,
-    "y": 136,
+    "x": 726,
+    "y": 111,
     "z": 900,
-    "height": 80,
-    "width": 240,
+    "height": 19,
+    "width": 526,
     "tabOrder": 900
   },
   "visual": {
@@ -23,12 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Returning Customer Rate"
+                  "Property": "Story Customers 3"
                 }
               },
-              "queryRef": "_Measures.Returning Customer Rate",
-              "nativeQueryRef": "Returning Customer Rate",
-              "displayName": "Returning customer rate"
+              "queryRef": "_Measures.Story Customers 3",
+              "nativeQueryRef": "Story Customers 3"
             }
           ]
         }
@@ -41,7 +40,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "24D"
+                  "Value": "9D"
                 }
               }
             },
@@ -56,10 +55,10 @@
                 }
               }
             },
-            "labelDisplayUnits": {
+            "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
@@ -72,25 +71,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#6B7280'"
-                    }
-                  }
+                  "Value": "false"
                 }
               }
             }
@@ -112,34 +93,60 @@
           }
         }
       ],
-      "visualTooltip": [
+      "background": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
-            },
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'ReportPage'"
-                }
-              }
-            },
-            "section": {
-              "expr": {
-                "Literal": {
-                  "Value": "'tt_customers'"
-                }
-              }
-            },
-            "showChartSpecificTooltips": {
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

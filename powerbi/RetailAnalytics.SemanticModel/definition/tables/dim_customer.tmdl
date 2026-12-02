@@ -37,7 +37,7 @@ table dim_customer
 
 	column first_order_date
 		dataType: dateTime
-		formatString: dd mmm yyyy
+		formatString: mmm d, yyyy
 		lineageTag: 785142e6-da9c-5145-9aa1-040ceee2dc9e
 		summarizeBy: none
 		sourceColumn: first_order_date
@@ -55,7 +55,7 @@ table dim_customer
 
 	column last_order_date
 		dataType: dateTime
-		formatString: dd mmm yyyy
+		formatString: mmm d, yyyy
 		lineageTag: fa82e5d8-a879-5528-8da6-767e8fd10272
 		summarizeBy: none
 		sourceColumn: last_order_date

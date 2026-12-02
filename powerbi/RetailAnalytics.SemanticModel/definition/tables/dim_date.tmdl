@@ -13,7 +13,7 @@ table dim_date
 
 	column date
 		dataType: dateTime
-		formatString: dd mmm yyyy
+		formatString: mmm d, yyyy
 		isKey
 		lineageTag: af5f4dcb-d9cd-560e-ad39-9e6131bd0e0e
 		summarizeBy: none

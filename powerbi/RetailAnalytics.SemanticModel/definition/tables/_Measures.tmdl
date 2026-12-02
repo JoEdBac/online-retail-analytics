@@ -13,8 +13,11 @@ table _Measures
 		displayFolder: 1 Sales
 		lineageTag: 0ce0be43-f8d9-5ed7-9da4-e4b9ec9b150d
 
-	/// Gross Sales minus Returns.
-	measure 'Net Sales' = [Gross Sales] - [Returns]
+	/// Gross Sales minus Returns. Blank when there is no merchandise activity, so empty rows drop out.
+	measure 'Net Sales' =
+			VAR _gross = [Gross Sales]
+			VAR _returns = [Returns]
+			RETURN IF ( _gross = 0 && _returns = 0, BLANK (), _gross - _returns )
 		formatString: \£#,0
 		displayFolder: 1 Sales
 		lineageTag: 8fdf07a4-d350-5e64-ba9f-85814dcd66cf
@@ -211,59 +214,282 @@ table _Measures
 		lineageTag: 889a4496-356b-5dc4-98f5-90adb991ed96
 
 	/// Rank of the country by Net Sales among the countries in the current selection.
-	measure 'Country Rank' = IF ( HASONEVALUE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), [Net Sales] ) )
+	measure 'Country Rank' = IF ( HASONEVALUE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), ROUND ( [Net Sales], 2 ) ) )
 		formatString: 0
 		displayFolder: 4 Ranking
 		lineageTag: 813a9f0e-dd5a-5c38-b06d-85130191642d
 
-	/// Rank of the category by Net Sales among the categories in the current selection.
-	measure 'Category Rank' = IF ( HASONEVALUE ( dim_product[product_category] ), RANKX ( ALLSELECTED ( dim_product[product_category] ), [Net Sales] ) )
-		formatString: 0
+	/// Rank by Net Sales among all categories under the other filters. ALL, not ALLSELECTED: on the drill-through page the drill filter leaves one category, so ALLSELECTED would always return #1. Values are compared rounded to the penny: the same sum evaluated in two filter contexts can differ in the last floating-point digits, which made a category rank behind itself.
+	measure 'Category Rank' =
+			VAR _current = ROUND ( [Net Sales], 2 )
+			VAR _ranked = FILTER ( ALL ( dim_product[product_category] ), NOT ISBLANK ( [Net Sales] ) )
+			VAR _ahead = COUNTROWS ( FILTER ( _ranked, ROUND ( [Net Sales], 2 ) > _current ) )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_product[product_category] ),
+			        "#" & ( _ahead + 1 ) & " of " & COUNTROWS ( _ranked ),
+			        "All categories"
+			    )
 		displayFolder: 4 Ranking
 		lineageTag: 99c30e39-058d-5de3-8113-b41d6ede2ff1
 
-	measure 'Net Sales vs PY Label' =
-			VAR _d = [Net Sales YoY %]
-			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
-		displayFolder: 5 Labels
-		lineageTag: 9bafc97f-96b5-554e-a681-9bcdd0564710
+	/// Bar colour: the leading item on the axis in strong teal, the rest muted.
+	measure 'Leader Highlight Color' =
+			VAR _rank =
+			    SWITCH (
+			        TRUE (),
+			        ISINSCOPE ( dim_product[product_category] ), RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Net Sales], 2 ) ),
+			        ISINSCOPE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), ROUND ( [Net Sales], 2 ) ),
+			        ISINSCOPE ( dim_country[region] ), RANKX ( ALLSELECTED ( dim_country[region] ), ROUND ( [Net Sales], 2 ) ),
+			        ISINSCOPE ( dim_customer[rfm_segment] ), RANKX ( ALLSELECTED ( dim_customer[rfm_segment] ), ROUND ( [Net Sales], 2 ) )
+			    )
+			RETURN IF ( _rank = 1, "#0F7C8C", "#B9CDD1" )
+		displayFolder: 6 Formatting
+		lineageTag: a27c02cc-bea2-5688-b09c-1cabe6bbe8d2
 
-	measure 'Orders vs PY Label' =
-			VAR _d = [Orders YoY %]
-			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
-		displayFolder: 5 Labels
-		lineageTag: 4149c81c-c53a-5e47-b403-1a9ca9259e37
+	/// Bar colour: the category with the highest return rate in strong amber.
+	measure 'Return Rate Highlight Color' =
+			VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+			RETURN IF ( _rank = 1, "#C8781A", "#EBD3B0" )
+		displayFolder: 6 Formatting
+		lineageTag: 75c2bc38-04dd-564f-aa58-0d10fd889723
 
-	measure 'AOV vs PY Label' =
-			VAR _d = [Avg Order Value YoY %]
-			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
-		displayFolder: 5 Labels
-		lineageTag: f92476fd-b262-5bf1-a675-6e99e0c6bbd8
+	/// Table text colour: amber for the category with the highest return rate.
+	measure 'Return Rate Text Color' =
+			VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+			RETURN IF ( HASONEVALUE ( dim_product[product_category] ) && _rank = 1, "#C8781A", "#1F2A44" )
+		displayFolder: 6 Formatting
+		lineageTag: 11d1d2e3-a241-534a-9f15-eb23d85ab02f
 
-	measure 'Customers vs PY Label' =
-			VAR _d = [Active Customers YoY %]
-			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
-		displayFolder: 5 Labels
-		lineageTag: 5b28858d-fdf1-5249-b528-2661285af995
+	/// Returns value for the five categories with the most returned; blank for the rest.
+	measure 'Returns Top 5' =
+			VAR _rank =
+			    IF (
+			        HASONEVALUE ( dim_product[product_category] ),
+			        RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Returns], 2 ) )
+			    )
+			RETURN IF ( _rank <= 5 && [Returns] > 0, [Returns] )
+		formatString: \£#,0
+		displayFolder: 4 Ranking
+		lineageTag: ea1197d5-352c-52db-9064-354db64c1105
 
-	measure 'Return Rate vs PY Label' =
-			VAR _d = [Return Rate Change (pp)]
-			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )
-		displayFolder: 5 Labels
-		lineageTag: 324cda93-8321-57fa-848d-f7638d28b7ee
+	/// Bar colour: the category with the most value returned in strong amber.
+	measure 'Returns Highlight Color' =
+			VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Returns], 2 ) )
+			RETURN IF ( _rank = 1, "#C8781A", "#EBD3B0" )
+		displayFolder: 6 Formatting
+		lineageTag: 14069c6f-2f83-55ee-9f66-70555d7a7386
+
+	/// Net Sales for the eight largest countries in the current selection; blank for the rest.
+	measure 'Intl Net Sales Top 8' = IF ( [Country Rank] <= 8, [Net Sales] )
+		formatString: \£#,0
+		displayFolder: 4 Ranking
+		lineageTag: 196052ef-fcb8-5106-a276-fe33e992ec3c
+
+	/// Return Rate for the eight categories with the highest rate; blank for the rest.
+	measure 'Return Rate Top 8' =
+			VAR _rank =
+			    IF (
+			        HASONEVALUE ( dim_product[product_category] ),
+			        RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+			    )
+			RETURN IF ( _rank <= 8, [Return Rate] )
+		formatString: 0.0%
+		displayFolder: 4 Ranking
+		lineageTag: 38584880-ad82-57e5-9b1f-f21e390b82e2
+
+	measure 'Story Overview 1' =
+			VAR _yoy = [Net Sales YoY %]
+			VAR _money = FORMAT ( [Net Sales] / 1000000, "£#,0.0" ) & "M"
+			RETURN
+			    IF ( ISBLANK ( _yoy ), "Net sales of " & _money & " in this selection.",
+			         "Net sales " & IF ( _yoy >= 0, "grew ", "fell " ) & FORMAT ( ABS ( _yoy ), "0.0%" ) & " to " & _money & "." )
+		displayFolder: 7 Narrative
+		lineageTag: 7a520d55-867f-5a5b-b329-a67388661588
+
+	measure 'Story Overview 2' =
+			VAR _orders = [Orders YoY %]
+			VAR _aov = [Avg Order Value YoY %]
+			RETURN
+			    IF ( ISBLANK ( _orders ), "Pick one year to compare it with the year before.",
+			         "Orders " & IF ( _orders >= 0, "rose ", "fell " ) & FORMAT ( ABS ( _orders ), "0.0%" )
+			             & "; the average order " & IF ( _aov >= 0, "grew ", "shrank " ) & FORMAT ( ABS ( _aov ), "0.0%" ) & "." )
+		displayFolder: 7 Narrative
+		lineageTag: 2c8515cc-7aeb-5efd-9b20-5f1ef7da3a06
+
+	measure 'Story Overview 3' =
+			VAR _topCat = MAXX ( TOPN ( 1, VALUES ( dim_product[product_category] ), [Net Sales] ), dim_product[product_category] )
+			VAR _rr = [Return Rate Change (pp)]
+			RETURN
+			    "Largest category: " & _topCat & ". Returns took " & FORMAT ( [Return Rate], "0.0%" ) & " of sales"
+			        & IF ( ISBLANK ( _rr ), ".", " (" & FORMAT ( _rr, "+0.0;-0.0" ) & " pp)." )
+		displayFolder: 7 Narrative
+		lineageTag: 3777fb0e-3566-5f2d-8673-20eb742d6b8f
+
+	measure 'Story Performance 1' =
+			VAR _orders = [Orders YoY %]
+			VAR _aov = [Avg Order Value YoY %]
+			RETURN
+			    IF ( ISBLANK ( _orders ), "Pick one year to compare order volume and basket size.",
+			         IF ( _orders < 0 && _aov > 0, "Fewer but bigger orders: ",
+			              IF ( _orders > 0 && _aov < 0, "More but smaller orders: ", "" ) )
+			             & "orders " & FORMAT ( _orders, "+0.0%;-0.0%" ) & ", average order " & FORMAT ( _aov, "+0.0%;-0.0%" ) & "." )
+		displayFolder: 7 Narrative
+		lineageTag: 6429aa36-f545-57a7-9218-a6e25178d4a4
+
+	measure 'Story Performance 2' =
+			VAR _growth =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( dim_product[product_category] ), "@g", [Net Sales YoY %] ),
+			        NOT ISBLANK ( [@g] )
+			    )
+			VAR _best = TOPN ( 1, _growth, [@g], DESC )
+			VAR _worst = TOPN ( 1, _growth, [@g], ASC )
+			RETURN
+			    IF ( COUNTROWS ( _growth ) = 0, "Category growth appears once one year is selected.",
+			         MAXX ( _best, dim_product[product_category] ) & " grew fastest (" & FORMAT ( MAXX ( _best, [@g] ), "+0.0%;-0.0%" )
+			             & "); " & MAXX ( _worst, dim_product[product_category] ) & " fell most ("
+			             & FORMAT ( MAXX ( _worst, [@g] ), "+0.0%;-0.0%" ) & ")." )
+		displayFolder: 7 Narrative
+		lineageTag: ed4b05db-da40-5063-8676-4061b6ea668b
+
+	measure 'Story Performance 3' =
+			VAR _top = TOPN ( 1, VALUES ( dim_product[product_category] ), [Return Rate] )
+			RETURN
+			    MAXX ( _top, dim_product[product_category] ) & " has the highest return rate ("
+			        & FORMAT ( MAXX ( _top, [Return Rate] ), "0.0%" ) & ")." 
+		displayFolder: 7 Narrative
+		lineageTag: 8e6a95c3-389b-5c1d-868d-df95cfb98baa
+
+	measure 'Story Customers 1' =
+			FORMAT ( [Active Customers], "#,0" ) & " customers bought; " & FORMAT ( [Returning Customer Rate], "0%" )
+			    & " of them had bought before." 
+		displayFolder: 7 Narrative
+		lineageTag: 14cb89c0-804a-5ef0-a620-b57e88d9c5f5
+
+	measure 'Story Customers 2' =
+			FORMAT ( CALCULATE ( [Active Customers], dim_customer[rfm_segment] = "Champions" ), "#,0" )
+			        & " Champions produced "
+			        & FORMAT ( DIVIDE ( CALCULATE ( [Net Sales], dim_customer[rfm_segment] = "Champions" ), [Net Sales] ), "0%" )
+			        & " of net sales." 
+		displayFolder: 7 Narrative
+		lineageTag: 78863995-ddb2-5f45-9db7-77832ea0c6bb
+
+	measure 'Story Customers 3' =
+			VAR _topIntl =
+			    MAXX (
+			        TOPN ( 1, CALCULATETABLE ( VALUES ( dim_country[country_name] ), dim_country[market] = "International" ),
+			               CALCULATE ( [Net Sales] ) ),
+			        dim_country[country_name]
+			    )
+			RETURN
+			    FORMAT ( 1 - [Identified Sales Share], "0%" ) & " of sales have no customer ID. Largest market abroad: "
+			        & _topIntl & "." 
+		displayFolder: 7 Narrative
+		lineageTag: 51ed5c2b-f553-5e92-9277-c5bdf553dbbe
 
 	/// Date range in the current filter context.
 	measure 'Selection Label' =
 			VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
-			VAR _from = FORMAT ( MIN ( dim_date[date] ), "d mmm yyyy" )
-			VAR _to = FORMAT ( MAX ( dim_date[date] ), "d mmm yyyy" )
-			RETURN _from & " – " & _to
+			VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
+			VAR _to = FORMAT ( MAX ( dim_date[date] ), "mmm d, yyyy" )
+			RETURN _from & " to " & _to
 		displayFolder: 5 Labels
 		lineageTag: 316aabc6-805f-5b1c-b603-727f306854d2
 
 	measure 'Drillthrough Category Label' = "Category detail: " & SELECTEDVALUE ( dim_product[product_category], "all categories" )
 		displayFolder: 5 Labels
 		lineageTag: 4e994e3a-bc71-5884-9126-ff527f6d7c27
+
+	measure 'Net Sales vs PY Label' =
+			VAR _d = [Net Sales YoY %]
+			RETURN
+			    IF (
+			        ISBLANK ( _d ),
+			        "Pick one year to compare with the year before",
+			        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs same period last year"
+			    )
+		displayFolder: 5 Labels
+		lineageTag: 9bafc97f-96b5-554e-a681-9bcdd0564710
+
+	/// Green when the change is good news, red when it is bad.
+	measure 'Net Sales Trend Color' =
+			VAR _d = [Net Sales YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d >= 0, "#2E7D4F", "#B54A3C" )
+		displayFolder: 6 Formatting
+		lineageTag: d3b073d4-804b-5442-8c0a-4d045008683f
+
+	measure 'Orders vs PY Label' =
+			VAR _d = [Orders YoY %]
+			RETURN
+			    IF (
+			        ISBLANK ( _d ),
+			        "Pick one year to compare with the year before",
+			        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs same period last year"
+			    )
+		displayFolder: 5 Labels
+		lineageTag: 4149c81c-c53a-5e47-b403-1a9ca9259e37
+
+	/// Green when the change is good news, red when it is bad.
+	measure 'Orders Trend Color' =
+			VAR _d = [Orders YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d >= 0, "#2E7D4F", "#B54A3C" )
+		displayFolder: 6 Formatting
+		lineageTag: 55166675-2461-5c5a-acd8-82d8dcb12bfd
+
+	measure 'AOV vs PY Label' =
+			VAR _d = [Avg Order Value YoY %]
+			RETURN
+			    IF (
+			        ISBLANK ( _d ),
+			        "Pick one year to compare with the year before",
+			        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs same period last year"
+			    )
+		displayFolder: 5 Labels
+		lineageTag: f92476fd-b262-5bf1-a675-6e99e0c6bbd8
+
+	/// Green when the change is good news, red when it is bad.
+	measure 'AOV Trend Color' =
+			VAR _d = [Avg Order Value YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d >= 0, "#2E7D4F", "#B54A3C" )
+		displayFolder: 6 Formatting
+		lineageTag: 486b443e-7d98-5c3e-ab3b-877a5174ce3c
+
+	measure 'Customers vs PY Label' =
+			VAR _d = [Active Customers YoY %]
+			RETURN
+			    IF (
+			        ISBLANK ( _d ),
+			        "Pick one year to compare with the year before",
+			        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.0%" ) & " vs same period last year"
+			    )
+		displayFolder: 5 Labels
+		lineageTag: 5b28858d-fdf1-5249-b528-2661285af995
+
+	/// Green when the change is good news, red when it is bad.
+	measure 'Customers Trend Color' =
+			VAR _d = [Active Customers YoY %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d >= 0, "#2E7D4F", "#B54A3C" )
+		displayFolder: 6 Formatting
+		lineageTag: 461a2a0f-f72e-5c0e-8616-7dbe0e9ba9e1
+
+	measure 'Return Rate vs PY Label' =
+			VAR _d = [Return Rate Change (pp)]
+			RETURN
+			    IF (
+			        ISBLANK ( _d ),
+			        "Pick one year to compare with the year before",
+			        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "0.00" ) & " pp vs same period last year"
+			    )
+		displayFolder: 5 Labels
+		lineageTag: 324cda93-8321-57fa-848d-f7638d28b7ee
+
+	/// Green when the change is good news, red when it is bad.
+	measure 'Return Rate Trend Color' =
+			VAR _d = [Return Rate Change (pp)]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "#6B7280", _d >= 0, "#B54A3C", "#2E7D4F" )
+		displayFolder: 6 Formatting
+		lineageTag: 9ddb24c8-ac6b-5cb4-a629-b755ce7b72ba
 
 	column Placeholder
 		dataType: string

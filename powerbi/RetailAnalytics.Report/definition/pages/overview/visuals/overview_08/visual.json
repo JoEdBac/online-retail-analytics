@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "overview_08",
   "position": {
-    "x": 24,
-    "y": 204,
+    "x": 726,
+    "y": 92,
     "z": 800,
-    "height": 34,
-    "width": 240,
+    "height": 19,
+    "width": 526,
     "tabOrder": 800
   },
   "visual": {
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Net Sales vs PY Label"
+                  "Property": "Story Overview 2"
                 }
               },
-              "queryRef": "_Measures.Net Sales vs PY Label",
-              "nativeQueryRef": "Net Sales vs PY Label"
+              "queryRef": "_Measures.Story Overview 2",
+              "nativeQueryRef": "Story Overview 2"
             }
           ]
         }
@@ -49,9 +49,16 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#6B7280'"
+                      "Value": "'#1F2A44'"
                     }
                   }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -123,6 +130,20 @@
               }
             },
             "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
               "expr": {
                 "Literal": {
                   "Value": "0D"

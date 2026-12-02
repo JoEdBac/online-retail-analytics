@@ -40,7 +40,7 @@ COLUMNS = {
         ("returns_amount", "double", "\\£#,0.00", True), ("units_sold", "int64", "#,0", True),
     ],
     "dim_date": [
-        ("date_key", "int64", None, True), ("date", "dateTime", "dd mmm yyyy", False),
+        ("date_key", "int64", None, True), ("date", "dateTime", "mmm d, yyyy", False),
         ("year", "int64", "0", False), ("quarter", "int64", "0", True), ("year_quarter", "string", None, False),
         ("month_number", "int64", "0", True), ("month_short", "string", None, False),
         ("year_month", "string", None, False), ("year_month_key", "int64", "0", True),
@@ -56,8 +56,8 @@ COLUMNS = {
     "dim_customer": [
         ("customer_key", "int64", None, True), ("customer_id", "int64", "0", True),
         ("customer_label", "string", None, False), ("home_country", "string", None, False),
-        ("first_order_date", "dateTime", "dd mmm yyyy", False), ("cohort_month", "dateTime", "mmm yyyy", False),
-        ("last_order_date", "dateTime", "dd mmm yyyy", False), ("lifetime_orders", "int64", "#,0", True),
+        ("first_order_date", "dateTime", "mmm d, yyyy", False), ("cohort_month", "dateTime", "mmm yyyy", False),
+        ("last_order_date", "dateTime", "mmm d, yyyy", False), ("lifetime_orders", "int64", "#,0", True),
         ("lifetime_gross_sales", "double", "\\£#,0", True), ("recency_days", "int64", "0", True),
         ("r_score", "int64", "0", True), ("f_score", "int64", "0", True), ("m_score", "int64", "0", True),
         ("rfm_segment", "string", None, False),
@@ -94,7 +94,11 @@ MEASURES = [
      "Merchandise value on sale invoices. Excludes postage, fees, adjustments and gift vouchers."),
     ("Returns", "1 Sales", GBP0, "SUM ( fact_sales[returns_amount] )",
      "Merchandise value on cancellation invoices (prefix C), shown as a positive amount."),
-    ("Net Sales", "1 Sales", GBP0, "[Gross Sales] - [Returns]", "Gross Sales minus Returns."),
+    ("Net Sales", "1 Sales", GBP0,
+     """VAR _gross = [Gross Sales]
+VAR _returns = [Returns]
+RETURN IF ( _gross = 0 && _returns = 0, BLANK (), _gross - _returns )""",
+     "Gross Sales minus Returns. Blank when there is no merchandise activity, so empty rows drop out."),
     ("Orders", "1 Sales", INT,
      "CALCULATE ( DISTINCTCOUNT ( fact_sales[invoice_no] ), fact_sales[gross_sales_amount] <> 0 )",
      "Distinct sale invoices containing at least one merchandise line."),
@@ -167,34 +171,157 @@ RETURN IF ( EDATE ( MIN ( dim_date[date] ), -12 ) >= _dataStart, 1, 0 )""",
     ("Active Customers YoY %", "3 Prior year", "+0.0%;-0.0%;0.0%",
      "DIVIDE ( [Active Customers] - [Active Customers PY], [Active Customers PY] )", ""),
     ("Country Rank", "4 Ranking", "0",
-     "IF ( HASONEVALUE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), [Net Sales] ) )",
+     "IF ( HASONEVALUE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), ROUND ( [Net Sales], 2 ) ) )",
      "Rank of the country by Net Sales among the countries in the current selection."),
-    ("Category Rank", "4 Ranking", "0",
-     "IF ( HASONEVALUE ( dim_product[product_category] ), RANKX ( ALLSELECTED ( dim_product[product_category] ), [Net Sales] ) )",
-     "Rank of the category by Net Sales among the categories in the current selection."),
-    ("Net Sales vs PY Label", "5 Labels", None,
-     """VAR _d = [Net Sales YoY %]
-RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
-    ("Orders vs PY Label", "5 Labels", None,
-     """VAR _d = [Orders YoY %]
-RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
-    ("AOV vs PY Label", "5 Labels", None,
-     """VAR _d = [Avg Order Value YoY %]
-RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
-    ("Customers vs PY Label", "5 Labels", None,
-     """VAR _d = [Active Customers YoY %]
-RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
-    ("Return Rate vs PY Label", "5 Labels", None,
-     """VAR _d = [Return Rate Change (pp)]
-RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )""", ""),
+    ("Category Rank", "4 Ranking", None,
+     """VAR _current = ROUND ( [Net Sales], 2 )
+VAR _ranked = FILTER ( ALL ( dim_product[product_category] ), NOT ISBLANK ( [Net Sales] ) )
+VAR _ahead = COUNTROWS ( FILTER ( _ranked, ROUND ( [Net Sales], 2 ) > _current ) )
+RETURN
+    IF (
+        HASONEVALUE ( dim_product[product_category] ),
+        "#" & ( _ahead + 1 ) & " of " & COUNTROWS ( _ranked ),
+        "All categories"
+    )""",
+     "Rank by Net Sales among all categories under the other filters. ALL, not ALLSELECTED: on the "
+     "drill-through page the drill filter leaves one category, so ALLSELECTED would always return #1. "
+     "Values are compared rounded to the penny: the same sum evaluated in two filter contexts can differ in "
+     "the last floating-point digits, which made a category rank behind itself."),
+    ("Leader Highlight Color", "6 Formatting", None,
+     """VAR _rank =
+    SWITCH (
+        TRUE (),
+        ISINSCOPE ( dim_product[product_category] ), RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Net Sales], 2 ) ),
+        ISINSCOPE ( dim_country[country_name] ), RANKX ( ALLSELECTED ( dim_country[country_name] ), ROUND ( [Net Sales], 2 ) ),
+        ISINSCOPE ( dim_country[region] ), RANKX ( ALLSELECTED ( dim_country[region] ), ROUND ( [Net Sales], 2 ) ),
+        ISINSCOPE ( dim_customer[rfm_segment] ), RANKX ( ALLSELECTED ( dim_customer[rfm_segment] ), ROUND ( [Net Sales], 2 ) )
+    )
+RETURN IF ( _rank = 1, "#0F7C8C", "#B9CDD1" )""",
+     "Bar colour: the leading item on the axis in strong teal, the rest muted."),
+    ("Return Rate Highlight Color", "6 Formatting", None,
+     """VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+RETURN IF ( _rank = 1, "#C8781A", "#EBD3B0" )""",
+     "Bar colour: the category with the highest return rate in strong amber."),
+    ("Return Rate Text Color", "6 Formatting", None,
+     """VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+RETURN IF ( HASONEVALUE ( dim_product[product_category] ) && _rank = 1, "#C8781A", "#1F2A44" )""",
+     "Table text colour: amber for the category with the highest return rate."),
+    ("Returns Top 5", "4 Ranking", GBP0,
+     """VAR _rank =
+    IF (
+        HASONEVALUE ( dim_product[product_category] ),
+        RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Returns], 2 ) )
+    )
+RETURN IF ( _rank <= 5 && [Returns] > 0, [Returns] )""",
+     "Returns value for the five categories with the most returned; blank for the rest."),
+    ("Returns Highlight Color", "6 Formatting", None,
+     """VAR _rank = RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Returns], 2 ) )
+RETURN IF ( _rank = 1, "#C8781A", "#EBD3B0" )""",
+     "Bar colour: the category with the most value returned in strong amber."),
+    ("Intl Net Sales Top 8", "4 Ranking", GBP0, "IF ( [Country Rank] <= 8, [Net Sales] )",
+     "Net Sales for the eight largest countries in the current selection; blank for the rest."),
+    ("Return Rate Top 8", "4 Ranking", "0.0%",
+     """VAR _rank =
+    IF (
+        HASONEVALUE ( dim_product[product_category] ),
+        RANKX ( ALLSELECTED ( dim_product[product_category] ), ROUND ( [Return Rate], 6 ) )
+    )
+RETURN IF ( _rank <= 8, [Return Rate] )""",
+     "Return Rate for the eight categories with the highest rate; blank for the rest."),
+    ("Story Overview 1", "7 Narrative", None,
+     """VAR _yoy = [Net Sales YoY %]
+VAR _money = FORMAT ( [Net Sales] / 1000000, "£#,0.0" ) & "M"
+RETURN
+    IF ( ISBLANK ( _yoy ), "Net sales of " & _money & " in this selection.",
+         "Net sales " & IF ( _yoy >= 0, "grew ", "fell " ) & FORMAT ( ABS ( _yoy ), "0.0%" ) & " to " & _money & "." )""", ""),
+    ("Story Overview 2", "7 Narrative", None,
+     """VAR _orders = [Orders YoY %]
+VAR _aov = [Avg Order Value YoY %]
+RETURN
+    IF ( ISBLANK ( _orders ), "Pick one year to compare it with the year before.",
+         "Orders " & IF ( _orders >= 0, "rose ", "fell " ) & FORMAT ( ABS ( _orders ), "0.0%" )
+             & "; the average order " & IF ( _aov >= 0, "grew ", "shrank " ) & FORMAT ( ABS ( _aov ), "0.0%" ) & "." )""", ""),
+    ("Story Overview 3", "7 Narrative", None,
+     """VAR _topCat = MAXX ( TOPN ( 1, VALUES ( dim_product[product_category] ), [Net Sales] ), dim_product[product_category] )
+VAR _rr = [Return Rate Change (pp)]
+RETURN
+    "Largest category: " & _topCat & ". Returns took " & FORMAT ( [Return Rate], "0.0%" ) & " of sales"
+        & IF ( ISBLANK ( _rr ), ".", " (" & FORMAT ( _rr, "+0.0;-0.0" ) & " pp)." )""", ""),
+    ("Story Performance 1", "7 Narrative", None,
+     """VAR _orders = [Orders YoY %]
+VAR _aov = [Avg Order Value YoY %]
+RETURN
+    IF ( ISBLANK ( _orders ), "Pick one year to compare order volume and basket size.",
+         IF ( _orders < 0 && _aov > 0, "Fewer but bigger orders: ",
+              IF ( _orders > 0 && _aov < 0, "More but smaller orders: ", "" ) )
+             & "orders " & FORMAT ( _orders, "+0.0%;-0.0%" ) & ", average order " & FORMAT ( _aov, "+0.0%;-0.0%" ) & "." )""", ""),
+    ("Story Performance 2", "7 Narrative", None,
+     """VAR _growth =
+    FILTER (
+        ADDCOLUMNS ( VALUES ( dim_product[product_category] ), "@g", [Net Sales YoY %] ),
+        NOT ISBLANK ( [@g] )
+    )
+VAR _best = TOPN ( 1, _growth, [@g], DESC )
+VAR _worst = TOPN ( 1, _growth, [@g], ASC )
+RETURN
+    IF ( COUNTROWS ( _growth ) = 0, "Category growth appears once one year is selected.",
+         MAXX ( _best, dim_product[product_category] ) & " grew fastest (" & FORMAT ( MAXX ( _best, [@g] ), "+0.0%;-0.0%" )
+             & "); " & MAXX ( _worst, dim_product[product_category] ) & " fell most ("
+             & FORMAT ( MAXX ( _worst, [@g] ), "+0.0%;-0.0%" ) & ")." )""", ""),
+    ("Story Performance 3", "7 Narrative", None,
+     """VAR _top = TOPN ( 1, VALUES ( dim_product[product_category] ), [Return Rate] )
+RETURN
+    MAXX ( _top, dim_product[product_category] ) & " has the highest return rate ("
+        & FORMAT ( MAXX ( _top, [Return Rate] ), "0.0%" ) & ")." """, ""),
+    ("Story Customers 1", "7 Narrative", None,
+     """FORMAT ( [Active Customers], "#,0" ) & " customers bought; " & FORMAT ( [Returning Customer Rate], "0%" )
+    & " of them had bought before." """, ""),
+    ("Story Customers 2", "7 Narrative", None,
+     """FORMAT ( CALCULATE ( [Active Customers], dim_customer[rfm_segment] = "Champions" ), "#,0" )
+        & " Champions produced "
+        & FORMAT ( DIVIDE ( CALCULATE ( [Net Sales], dim_customer[rfm_segment] = "Champions" ), [Net Sales] ), "0%" )
+        & " of net sales." """, ""),
+    ("Story Customers 3", "7 Narrative", None,
+     """VAR _topIntl =
+    MAXX (
+        TOPN ( 1, CALCULATETABLE ( VALUES ( dim_country[country_name] ), dim_country[market] = "International" ),
+               CALCULATE ( [Net Sales] ) ),
+        dim_country[country_name]
+    )
+RETURN
+    FORMAT ( 1 - [Identified Sales Share], "0%" ) & " of sales have no customer ID. Largest market abroad: "
+        & _topIntl & "." """, ""),
     ("Selection Label", "5 Labels", None,
      """VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
-VAR _from = FORMAT ( MIN ( dim_date[date] ), "d mmm yyyy" )
-VAR _to = FORMAT ( MAX ( dim_date[date] ), "d mmm yyyy" )
-RETURN _from & " – " & _to""", "Date range in the current filter context."),
+VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
+VAR _to = FORMAT ( MAX ( dim_date[date] ), "mmm d, yyyy" )
+RETURN _from & " to " & _to""", "Date range in the current filter context."),
     ("Drillthrough Category Label", "5 Labels", None,
      "\"Category detail: \" & SELECTEDVALUE ( dim_product[product_category], \"all categories\" )", ""),
 ]
+
+
+TREND_KPIS = [
+    # (prefix, change measure, number format, unit suffix, higher is better)
+    ("Net Sales", "[Net Sales YoY %]", "0.0%", "", True),
+    ("Orders", "[Orders YoY %]", "0.0%", "", True),
+    ("AOV", "[Avg Order Value YoY %]", "0.0%", "", True),
+    ("Customers", "[Active Customers YoY %]", "0.0%", "", True),
+    ("Return Rate", "[Return Rate Change (pp)]", "0.00", " pp", False),
+]
+GOOD, BAD = "#2E7D4F", "#B54A3C"
+for prefix, change, fmt, suffix, higher_is_better in TREND_KPIS:
+    MEASURES.append((f"{prefix} vs PY Label", "5 Labels", None, f"""VAR _d = {change}
+RETURN
+    IF (
+        ISBLANK ( _d ),
+        "Pick one year to compare with the year before",
+        IF ( _d >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _d ), "{fmt}" ) & "{suffix} vs same period last year"
+    )""", ""))
+    up, down = (GOOD, BAD) if higher_is_better else (BAD, GOOD)
+    MEASURES.append((f"{prefix} Trend Color", "6 Formatting", None, f"""VAR _d = {change}
+RETURN SWITCH ( TRUE (), ISBLANK ( _d ), "{GREY}", _d >= 0, "{up}", "{down}" )""",
+                     "Green when the change is good news, red when it is bad."))
 
 
 def tmdl_columns(table: str) -> str:
@@ -329,16 +456,48 @@ def proj(field: dict, display: str | None = None) -> dict:
     return p
 
 
+MUTED = "#B9CDD1"
+NO = {"properties": {"show": lit(False)}}
+
+
+def measure_color(name: str) -> dict:
+    return {"solid": {"color": {"expr": measure(name)}}}
+
+
+ALL_POINTS = {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}
+
+
+def top_n_filter(table: str, col: str, by_measure: str, n: int) -> dict:
+    """Visual-level Top N filter: keep the n values of table[col] with the highest by_measure."""
+    target = {"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": col}}
+    return {
+        "name": f"top{n}_{col}", "field": column(table, col), "type": "TopN",
+        "filter": {
+            "Version": 2,
+            "From": [
+                {"Name": "subquery", "Type": 2, "Expression": {"Subquery": {"Query": {
+                    "Version": 2,
+                    "From": [{"Name": "d", "Entity": table, "Type": 0}, {"Name": "m", "Entity": "_Measures", "Type": 0}],
+                    "Select": [{"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": col}, "Name": "field"}],
+                    "OrderBy": [{"Direction": 2, "Expression": {"Measure": {"Expression": {"SourceRef": {"Source": "m"}},
+                                                                            "Property": by_measure}}}],
+                    "Top": n}}}},
+                {"Name": "d", "Entity": table, "Type": 0},
+            ],
+            "Where": [{"Condition": {"In": {"Expressions": [target], "Table": {"SourceRef": {"Source": "subquery"}}}}}],
+        },
+    }
+
+
 class Page:
     def __init__(self, name: str, display: str, width: int = 1280, height: int = 720, **extra):
         self.name, self.display, self.width, self.height, self.extra = name, display, width, height, extra
         self.visuals: list[dict] = []
 
     def add(self, vtype: str, x, y, w, h, roles: dict | None = None, title: str | None = None,
-            objects: dict | None = None, tooltip_page: str | None = None, sort: tuple | None = None,
-            container: dict | None = None) -> None:
+            subtitle: str | None = None, objects: dict | None = None, tooltip_page: str | None = None,
+            sort: tuple | None = None, container: dict | None = None) -> dict:
         idx = len(self.visuals)
-        vname = f"{self.name}_{idx:02d}"
         visual: dict = {"visualType": vtype}
         if roles:
             visual["query"] = {"queryState": {
@@ -353,49 +512,72 @@ class Page:
         if title:
             vco["title"] = [{"properties": {"show": lit(True), "text": lit(title), "fontSize": lit(11),
                                             "fontColor": color(INK), "bold": lit(True)}}]
+        if subtitle:
+            vco["subTitle"] = [{"properties": {"show": lit(True), "text": lit(subtitle), "fontSize": lit(9),
+                                               "fontColor": color(GREY)}}]
         if tooltip_page:
             vco["visualTooltip"] = [{"properties": {"show": lit(True), "type": lit("ReportPage"),
                                                     "section": lit(tooltip_page),
                                                     "showChartSpecificTooltips": lit(False)}}]
         if vco:
             visual["visualContainerObjects"] = vco
-        if vtype not in ("textbox", "pageNavigator", "shape"):
+        if vtype not in ("textbox", "pageNavigator"):
             visual["drillFilterOtherVisuals"] = True
-        self.visuals.append({
+        container_json = {
             "$schema": f"{SCHEMA}/visualContainer/2.13.0/schema.json",
-            "name": vname,
+            "name": f"{self.name}_{idx:02d}",
             "position": {"x": x, "y": y, "z": idx * 100, "height": h, "width": w, "tabOrder": idx * 100},
             "visual": visual,
-        })
+        }
+        self.visuals.append(container_json)
+        return container_json
 
-    # ---- convenience builders
-    def text(self, x, y, w, h, runs: list[tuple[str, dict]]):
+    # ---- building blocks
+    def text(self, x, y, w, h, runs: list[tuple[str, dict]], panel: bool = False):
         paragraphs = [{"textRuns": [{"value": t, "textStyle": s}]} for t, s in runs]
-        self.add("textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": paragraphs}}]},
-                 container={"background": [{"properties": {"show": lit(False)}}]})
+        container = {"padding": [{"properties": {"top": lit(0), "bottom": lit(0), "left": lit(0), "right": lit(0)}}]}
+        if not panel:
+            container.update(background=[NO], border=[NO])
+        return self.add("textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": paragraphs}}]},
+                        container=container)
 
-    def card(self, x, y, w, h, m: str, label: str, size: int = 24, tooltip_page: str | None = None,
-             value_color: str = INK):
-        self.add("card", x, y, w, h, roles={"Values": [measure(m)]}, tooltip_page=tooltip_page, objects={
-            "labels": [{"properties": {"fontSize": lit(size), "color": color(value_color), "labelDisplayUnits": lit(0)}}],
-            "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(10), "color": color(GREY)}}],
-        }, container={"title": [{"properties": {"show": lit(False)}}]})
-        # The card's category label shows the measure name; override it with a business label.
-        self.visuals[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]["displayName"] = label
+    def panel(self, x, y, w, h):
+        """Empty white rounded tile used to group a KPI value with its comparison line."""
+        return self.text(x, y, w, h, [], panel=True)
 
-    def delta(self, x, y, w, h, m: str):
-        self.add("card", x, y, w, h, roles={"Values": [measure(m)]}, objects={
-            "labels": [{"properties": {"fontSize": lit(9), "color": color(GREY)}}],
-            "categoryLabels": [{"properties": {"show": lit(False)}}],
-        }, container={"title": [{"properties": {"show": lit(False)}}],
-                      "background": [{"properties": {"show": lit(False)}}],
-                      "border": [{"properties": {"show": lit(False)}}],
+    def card(self, x, y, w, h, m: str, label: str, size: int = 22, tooltip_page: str | None = None,
+             transparent: bool = False):
+        container = {"title": [NO], "padding": [{"properties": {"top": lit(4), "bottom": lit(0)}}]}
+        if transparent:
+            container.update(background=[NO], border=[NO])
+        v = self.add("card", x, y, w, h, roles={"Values": [(measure(m), label)]}, tooltip_page=tooltip_page,
+                     objects={"labels": [{"properties": {"fontSize": lit(size), "color": color(INK),
+                                                         "labelDisplayUnits": lit(0)}}],
+                              "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(9),
+                                                                 "color": color(GREY)}}]},
+                     container=container)
+        return v
+
+    def trend_line(self, x, y, w, h, label_measure: str, color_measure: str):
+        return self.add("card", x, y, w, h, roles={"Values": [measure(label_measure)]}, objects={
+            "labels": [{"properties": {"fontSize": lit(9), "color": measure_color(color_measure)}}],
+            "categoryLabels": [NO],
+        }, container={"title": [NO], "background": [NO], "border": [NO],
                       "padding": [{"properties": {"top": lit(0), "bottom": lit(0)}}]})
+
+    def kpi_tile(self, x, y, w, m, label, tooltip_page, trend=None):
+        h = 104 if trend else 84
+        self.panel(x, y, w, h)
+        self.card(x + 2, y + 4, w - 4, 70, m, label, tooltip_page=tooltip_page, transparent=True)
+        if trend:
+            self.trend_line(x + 2, y + 74, w - 4, 26, *trend)
 
     def slicer(self, x, y, w, h, table: str, col: str, title: str, default=None):
         objects = {
             "data": [{"properties": {"mode": lit("Dropdown")}}],
-            "header": [{"properties": {"show": lit(True), "text": lit(title), "fontColor": color(GREY)}}],
+            "header": [{"properties": {"show": lit(True), "text": lit(title), "fontColor": color(GREY),
+                                       "fontSize": lit(9)}}],
+            "items": [{"properties": {"fontSize": lit(10)}}],
         }
         if default is not None:
             value = f"{default}L" if isinstance(default, int) else f"'{default}'"
@@ -405,7 +587,51 @@ class Page:
                     "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
                     "Values": [[{"Literal": {"Value": value}}]]}}}]}}}}]
         self.add("slicer", x, y, w, h, roles={"Values": [column(table, col)]}, objects=objects,
-                 container={"title": [{"properties": {"show": lit(False)}}]})
+                 container={"title": [NO], "padding": [{"properties": {
+                     "top": lit(6), "bottom": lit(6), "left": lit(10), "right": lit(10)}}]})
+
+    def ranked_bars(self, x, y, w, h, title, subtitle, category, value, value_label,
+                    color_measure="Leader Highlight Color", units=1000, precision=0, tooltip_page=None):
+        """Horizontal bars sorted descending, leader highlighted, values labelled instead of an axis."""
+        return self.add("clusteredBarChart", x, y, w, h, title=title, subtitle=subtitle,
+                        roles={"Category": [category], "Y": [(measure(value), value_label)]},
+                        sort=(measure(value), "Descending"), tooltip_page=tooltip_page or TT_SALES,
+                        objects={
+                            "dataPoint": [{"properties": {"fill": measure_color(color_measure)}, "selector": ALL_POINTS}],
+                            "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(units),
+                                                       "labelPrecision": lit(precision), "fontSize": lit(9),
+                                                       "color": color(INK)}}],
+                            "valueAxis": [NO],
+                            "categoryAxis": [{"properties": {"showAxisTitle": lit(False), "fontSize": lit(9),
+                                                             "maxMarginFactor": lit(45)}}],
+                        })
+
+    def table(self, x, y, w, h, title, subtitle, columns: list[tuple[dict, str, int]], sort=None,
+              tooltip_page=None, colored: dict | None = None, top_n: tuple | None = None):
+        """Table whose column widths are set to add up to the visual width."""
+        inner = w - 44
+        total = sum(weight for *_, weight in columns)
+        widths = [int(inner * weight / total) for *_, weight in columns]
+        widths[0] += inner - sum(widths)
+        roles = {"Values": [(f, label) for f, label, _ in columns]}
+        objects = {
+            "columnWidth": [
+                {"properties": {"value": lit(float(wd))}, "selector": {"metadata": proj(f)["queryRef"]}}
+                for (f, _, _), wd in zip(columns, widths)],
+            "columnHeaders": [{"properties": {"fontSize": lit(9), "fontColor": color(GREY), "bold": lit(True),
+                                              "wordWrap": lit(False)}}],
+            "values": [{"properties": {"fontSize": lit(9)}}] + [
+                {"properties": {"fontColor": measure_color(color_m)}, "selector": {**ALL_POINTS, "metadata": proj(measure(m))["queryRef"]}}
+                for m, color_m in (colored or {}).items()],
+            "total": [{"properties": {"fontSize": lit(9), "bold": lit(True)}}],
+            "grid": [{"properties": {"rowPadding": lit(2), "gridHorizontal": lit(True),
+                                     "gridHorizontalColor": color("#EEF0F3")}}],
+        }
+        v = self.add("tableEx", x, y, w, h, title=title, subtitle=subtitle, roles=roles, objects=objects,
+                     sort=sort, tooltip_page=tooltip_page)
+        if top_n:
+            v["filterConfig"] = {"filters": [top_n_filter(*top_n)]}
+        return v
 
     def files(self) -> dict[str, dict]:
         page = {"$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": self.name,
@@ -418,66 +644,69 @@ class Page:
 
 
 def header(page: Page, title: str, subtitle: str) -> None:
-    page.text(24, 6, 660, 60, [(title, {"fontSize": "16pt", "fontWeight": "bold", "color": INK}),
-                               (subtitle, {"fontSize": "9pt", "color": GREY})])
-    page.add("pageNavigator", 700, 18, 556, 36)
+    page.text(24, 10, 640, 52, [(title, {"fontSize": "16pt", "fontWeight": "bold", "color": INK}),
+                                (subtitle, {"fontSize": "9pt", "color": GREY})])
+    page.add("pageNavigator", 700, 18, 556, 36,
+             objects={"pages": [{"properties": {"showHiddenPages": lit(False), "showTooltipPages": lit(False)}}]})
 
 
-def slicers(page: Page) -> None:
-    page.slicer(24, 70, 180, 56, "dim_date", "year", "Year", default=2011)
-    page.slicer(212, 70, 180, 56, "dim_country", "market", "Market")
-    page.slicer(400, 70, 200, 56, "dim_country", "region", "Region")
-    page.slicer(608, 70, 220, 56, "dim_product", "product_category", "Product category")
-    page.add("card", 836, 70, 420, 56, roles={"Values": [measure("Selection Label")]}, objects={
-        "labels": [{"properties": {"fontSize": lit(11), "color": color(INK)}}],
-        "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(9), "color": color(GREY)}}],
-    }, container={"title": [{"properties": {"show": lit(False)}}]})
-    page.visuals[-1]["visual"]["query"]["queryState"]["Values"]["projections"][0]["displayName"] = "Dates in view"
+def slicers(page: Page, story: str) -> None:
+    page.slicer(24, 70, 136, 64, "dim_date", "year", "Year", default=2011)
+    page.slicer(168, 70, 150, 64, "dim_country", "market", "Market")
+    page.slicer(326, 70, 170, 64, "dim_country", "region", "Region")
+    page.slicer(504, 70, 210, 64, "dim_product", "product_category", "Product category")
+    tile = page.panel(722, 70, 534, 64)
+    tile["visual"]["visualContainerObjects"].update(
+        background=[{"properties": {"show": lit(True), "color": color("#E6F1F2")}}],
+        border=[{"properties": {"show": lit(True), "color": color("#9FC9CF")}}])
+    for i in range(3):
+        page.add("card", 726, 73 + i * 19, 526, 19, roles={"Values": [measure(f"{story} {i + 1}")]}, objects={
+            "labels": [{"properties": {"fontSize": lit(9), "color": color(INK if i else TEAL), "bold": lit(i == 0)}}],
+            "categoryLabels": [NO]},
+            container={"title": [NO], "background": [NO], "border": [NO],
+                       "padding": [{"properties": {"top": lit(0), "bottom": lit(0), "left": lit(0), "right": lit(0)}}]})
 
 
 TT_SALES, TT_CUST, DT_CATEGORY = "tt_sales", "tt_customers", "category_detail"
+CATEGORY = (column("dim_product", "product_category"), "Category")
+MONTH = column("dim_date", "month_start")
 
 
 def build_pages() -> list[Page]:
     pages = []
+    kpi_y, body_y = 142, 254
 
     # 1 Executive overview
     p = Page("overview", "Executive Overview")
-    header(p, "Online Retail Performance", "UK gift-ware wholesaler · Dec 2009 – Dec 2011 · GBP")
-    slicers(p)
-    kpis = [("Net Sales", "Net sales", "Net Sales vs PY Label"), ("Orders", "Orders", "Orders vs PY Label"),
-            ("Avg Order Value", "Average order value", "AOV vs PY Label"),
-            ("Active Customers", "Active customers", "Customers vs PY Label"),
-            ("Return Rate", "Return rate", "Return Rate vs PY Label")]
-    for i, (m, label, d) in enumerate(kpis):
-        x = 24 + i * 248
-        p.card(x, 134, 240, 70, m, label, tooltip_page=TT_CUST if m == "Active Customers" else TT_SALES)
-        p.delta(x, 204, 240, 34, d)
-    p.add("lineChart", 24, 244, 800, 226, title="Net sales by month vs same month last year (Dec 2011 covers 1–9 Dec only)",
-          roles={"Category": [column("dim_date", "month_start")],
-                 "Y": [(measure("Net Sales"), "Net sales"), (measure("Net Sales PY"), "Net sales, prior year")]},
+    header(p, "Online Retail Performance",
+           "How did the business do, and where did sales come from? UK online gift-ware wholesaler. Values in GBP.")
+    slicers(p, "Story Overview")
+    kpis = [("Net Sales", "Net sales", "Net Sales"), ("Orders", "Orders", "Orders"),
+            ("Avg Order Value", "Average order value", "AOV"),
+            ("Active Customers", "Active customers", "Customers"),
+            ("Return Rate", "Return rate", "Return Rate")]
+    for i, (m, label, prefix) in enumerate(kpis):
+        p.kpi_tile(24 + i * 248, kpi_y, 240, m, label, TT_CUST if prefix == "Customers" else TT_SALES,
+                   trend=(f"{prefix} vs PY Label", f"{prefix} Trend Color"))
+    p.add("lineChart", 24, body_y, 760, 210, title="When: net sales by month",
+          subtitle="Grey line is the same month a year earlier. December 2011 only runs to the 9th.",
+          roles={"Category": [MONTH],
+                 "Y": [(measure("Net Sales"), "Net sales"), (measure("Net Sales PY"), "Same month last year")]},
           tooltip_page=TT_SALES,
           objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "_Measures.Net Sales"}},
                                  {"properties": {"fill": color("#B8BFCC")}, "selector": {"metadata": "_Measures.Net Sales PY"}}],
+                   "lineStyles": [{"properties": {"strokeWidth": lit(3)}, "selector": {"metadata": "_Measures.Net Sales"}}],
+                   "legend": [{"properties": {"show": lit(False)}}],
                    "categoryAxis": [{"properties": {"showAxisTitle": lit(False)}}],
-                   "valueAxis": [{"properties": {"showAxisTitle": lit(False)}}]})
-    p.add("clusteredBarChart", 832, 244, 424, 226, title="Net sales by region",
-          roles={"Category": [column("dim_country", "region")], "Y": [(measure("Net Sales"), "Net sales")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(INK)}}],
-                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000000),
-                                              "labelPrecision": lit(2)}}]})
-    p.add("clusteredBarChart", 24, 478, 616, 222, title="Net sales by product category (right-click a bar to drill through)",
-          roles={"Category": [column("dim_product", "product_category")], "Y": [(measure("Net Sales"), "Net sales")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}}],
-                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000)}}]})
-    p.add("clusteredBarChart", 648, 478, 608, 222, title="International markets: net sales by country",
-          roles={"Category": [column("dim_country", "country_name")], "Y": [(measure("Net Sales"), "Net sales")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(INK)}}],
-                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000)}}]})
-    p.visuals[-1]["filterConfig"] = {"filters": [{
+                   "valueAxis": [{"properties": {"showAxisTitle": lit(False), "gridlineShow": lit(False)}}]})
+    p.ranked_bars(792, body_y, 464, 446, "What: net sales by product category",
+                  "Leader highlighted. Right-click a bar to open the category's products.",
+                  CATEGORY, "Net Sales", "Net sales")
+    p.ranked_bars(24, 472, 372, 228, "Where: net sales by region", None,
+                  (column("dim_country", "region"), "Region"), "Net Sales", "Net sales")
+    intl = p.ranked_bars(404, 472, 380, 228, "Where abroad: top 8 countries", None,
+                         (column("dim_country", "country_name"), "Country"), "Intl Net Sales Top 8", "Net sales")
+    intl["filterConfig"] = {"filters": [{
         "name": "intl_only", "field": column("dim_country", "market"), "type": "Categorical",
         "filter": {"Version": 2, "From": [{"Name": "c", "Entity": "dim_country", "Type": 0}],
                    "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "c"}}, "Property": "market"}}],
@@ -486,57 +715,78 @@ def build_pages() -> list[Page]:
 
     # 2 Sales performance
     p = Page("performance", "Sales Performance")
-    header(p, "Sales Performance", "Order volume, basket value, returns and product mix")
-    slicers(p)
-    p.add("lineClusteredColumnComboChart", 24, 136, 800, 270, title="Orders (columns) and average order value (line) by month",
-          roles={"Category": [column("dim_date", "month_start")], "Y": [(measure("Orders"), "Orders")],
+    header(p, "Sales Performance", "Is growth coming from more orders or from bigger orders?")
+    slicers(p, "Story Performance")
+    p.add("lineClusteredColumnComboChart", 24, kpi_y, 760, 236, title="Volume vs basket size: orders and average order value by month",
+          subtitle="Columns show orders (left axis); the line shows average order value (right axis).",
+          roles={"Category": [MONTH], "Y": [(measure("Orders"), "Orders")],
                  "Y2": [(measure("Avg Order Value"), "Average order value")]},
           tooltip_page=TT_SALES,
           objects={"dataPoint": [{"properties": {"fill": color("#9FC9CF")}, "selector": {"metadata": "_Measures.Orders"}},
-                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Avg Order Value"}}]})
-    p.add("pivotTable", 832, 136, 424, 270, title="Net sales by category and year",
-          roles={"Rows": [(column("dim_product", "product_category"), "Category")], "Columns": [(column("dim_date", "year"), "Year")],
-                 "Values": [(measure("Net Sales"), "Net sales")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES)
-    p.add("clusteredBarChart", 24, 414, 400, 286, title="Return rate by product category",
-          roles={"Category": [column("dim_product", "product_category")], "Y": [(measure("Return Rate"), "Return rate")]},
-          sort=(measure("Return Rate"), "Descending"), tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(AMBER)}}],
-                   "labels": [{"properties": {"show": lit(True)}}]})
-    p.add("tableEx", 432, 414, 824, 286, title="Products ranked by net sales (scroll for all products)",
-          roles={"Values": [(column("dim_product", "product_description"), "Product"),
-                            (column("dim_product", "product_category"), "Category"),
-                            (measure("Net Sales"), "Net sales"), (measure("Orders"), "Orders"),
-                            (measure("Units Sold"), "Units"), (measure("Return Rate"), "Return rate")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES)
+                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Avg Order Value"}}],
+                   "lineStyles": [{"properties": {"strokeWidth": lit(3)}}],
+                   "legend": [{"properties": {"show": lit(False)}}],
+                   "valueAxis": [{"properties": {"gridlineShow": lit(False), "showAxisTitle": lit(False)}}]})
+    p.table(792, kpi_y, 464, 384, "Which categories grew, and which have a returns problem?",
+            "Amber marks the highest return rate.", [
+        (CATEGORY[0], "Category", 27), (measure("Net Sales"), "Net sales", 18),
+        (measure("Net Sales YoY %"), "vs last year", 18), (measure("Net Sales % of Selection"), "Share", 12),
+        (measure("Return Rate"), "Return rate", 17)], sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
+        colored={"Net Sales YoY %": "Net Sales Trend Color", "Return Rate": "Return Rate Text Color"})
+    p.ranked_bars(792, 534, 464, 166, "Where do the returns come from? Value returned", None,
+                  CATEGORY, "Returns Top 5", "Returned", color_measure="Returns Highlight Color")
+    p.table(24, 386, 760, 314, "Which products carry the business? Top 10 by net sales", None, [
+        ((column("dim_product", "product_description")), "Product", 40), (CATEGORY[0], "Category", 22),
+        (measure("Net Sales"), "Net sales", 12), (measure("Orders"), "Orders", 9),
+        (measure("Units Sold"), "Units", 9), (measure("Return Rate"), "Return rate", 10)],
+        sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
+        top_n=("dim_product", "product_description", "Net Sales", 10))
     pages.append(p)
 
     # 3 Customers & markets
     p = Page("customers", "Customers & Markets")
-    header(p, "Customers & Markets", "Who buys, how often, and where")
-    slicers(p)
+    header(p, "Customers & Markets", "Who is buying, are they coming back, and where are they?")
+    slicers(p, "Story Customers")
     ckpis = [("Active Customers", "Active customers"), ("New Customers", "New customers"),
              ("Returning Customer Rate", "Returning customer rate"), ("Sales per Customer", "Sales per customer"),
-             ("Identified Sales Share", "Sales from identified customers")]
+             ("Identified Sales Share", "Sales from known customers")]
     for i, (m, label) in enumerate(ckpis):
-        p.card(24 + i * 248, 136, 240, 80, m, label, tooltip_page=TT_CUST)
-    p.add("clusteredColumnChart", 24, 224, 616, 240, title="New vs returning customers by month",
-          roles={"Category": [column("dim_date", "month_start")],
+        p.kpi_tile(24 + i * 248, kpi_y, 240, m, label, TT_CUST)
+    cust_y = kpi_y + 84 + 8
+    p.add("clusteredColumnChart", 24, cust_y, 616, 230, title="Are they coming back? New and returning customers by month",
+          subtitle="Teal: first purchase that month. Navy: bought before.",
+          roles={"Category": [MONTH],
                  "Y": [(measure("New Customers"), "New"), (measure("Returning Customers"), "Returning")]},
           tooltip_page=TT_CUST,
           objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "_Measures.New Customers"}},
-                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Returning Customers"}}]})
-    p.add("clusteredBarChart", 648, 224, 608, 240, title="Net sales by RFM segment (customer health at 9 Dec 2011)",
-          roles={"Category": [column("dim_customer", "rfm_segment")], "Y": [(measure("Net Sales"), "Net sales")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_CUST,
-          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}}],
-                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000)}}]})
-    p.add("pivotTable", 24, 472, 1232, 228, title="Market scorecard (expand a region to see countries)",
-          roles={"Rows": [(column("dim_country", "region"), "Region / country"), (column("dim_country", "country_name"), "Country")],
-                 "Values": [(measure("Net Sales"), "Net sales"), (measure("Net Sales YoY %"), "YoY"),
-                            (measure("Orders"), "Orders"), (measure("Avg Order Value"), "AOV"),
-                            (measure("Active Customers"), "Customers"), (measure("Return Rate"), "Return rate")]},
-          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES)
+                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Returning Customers"}}],
+                   "legend": [{"properties": {"show": lit(False)}}],
+                   "valueAxis": [{"properties": {"gridlineShow": lit(False), "showAxisTitle": lit(False)}}]})
+    p.ranked_bars(648, cust_y, 608, 230, "Which customers matter most? Net sales by segment",
+                  "RFM segments as of Dec 9, 2011; guests are orders without a customer ID",
+                  (column("dim_customer", "rfm_segment"), "Segment"), "Net Sales", "Net sales", tooltip_page=TT_CUST)
+    widths = [("Region / country", 26), ("Net sales", 13), ("vs last year", 12), ("Orders", 10),
+              ("Avg order value", 13), ("Customers", 11), ("Return rate", 11)]
+    inner = 1232 - 60
+    total = sum(wt for _, wt in widths)
+    mv = [(measure("Net Sales"), "Net sales"), (measure("Net Sales YoY %"), "vs last year"),
+          (measure("Orders"), "Orders"), (measure("Avg Order Value"), "Avg order value"),
+          (measure("Active Customers"), "Customers"), (measure("Return Rate"), "Return rate")]
+    p.add("pivotTable", 24, 470, 1232, 230, title="Where are they? Expand a region for countries, a country for its customers",
+          roles={"Rows": [(column("dim_country", "region"), "Region / country / customer"),
+                          (column("dim_country", "country_name"), "Country"),
+                          (column("dim_customer", "customer_label"), "Customer")],
+                 "Values": mv},
+          sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
+          objects={"columnWidth": [{"properties": {"value": lit(float(int(inner * wt / total)))},
+                                    "selector": {"metadata": proj(f)["queryRef"]}}
+                                   for (f, _), (_, wt) in zip([(column("dim_country", "region"), "")] + mv, widths)],
+                   "columnHeaders": [{"properties": {"fontSize": lit(9), "fontColor": color(GREY), "bold": lit(True)}}],
+                   "values": [{"properties": {"fontSize": lit(9)}},
+                              {"properties": {"fontColor": measure_color("Net Sales Trend Color")},
+                               "selector": {**ALL_POINTS, "metadata": "_Measures.Net Sales YoY %"}}],
+                   "rowHeaders": [{"properties": {"fontSize": lit(9)}}],
+                   "grid": [{"properties": {"rowPadding": lit(2)}}]})
     pages.append(p)
 
     # 4 Drill-through: category detail
@@ -547,50 +797,48 @@ def build_pages() -> list[Page]:
                                           "fieldExpr": cat_field}]},
              filterConfig={"filters": [{"name": "dt_category_filter", "field": cat_field,
                                         "type": "Categorical", "howCreated": "Drillthrough"}]})
-    p.add("card", 24, 14, 640, 48, roles={"Values": [measure("Drillthrough Category Label")]}, objects={
-        "labels": [{"properties": {"fontSize": lit(18), "color": color(INK), "bold": lit(True)}}],
-        "categoryLabels": [{"properties": {"show": lit(False)}}]},
-        container={"title": [{"properties": {"show": lit(False)}}], "background": [{"properties": {"show": lit(False)}}]})
-    p.add("pageNavigator", 700, 18, 556, 36)
+    p.add("card", 24, 10, 640, 52, roles={"Values": [measure("Drillthrough Category Label")]}, objects={
+        "labels": [{"properties": {"fontSize": lit(16), "color": color(INK), "bold": lit(True)}}],
+        "categoryLabels": [NO]},
+        container={"title": [NO], "background": [NO], "border": [NO]})
+    p.add("pageNavigator", 700, 18, 556, 36,
+          objects={"pages": [{"properties": {"showHiddenPages": lit(False), "showTooltipPages": lit(False)}}]})
     for i, (m, label) in enumerate([("Net Sales", "Net sales"), ("Orders", "Orders"), ("Units Sold", "Units sold"),
                                     ("Return Rate", "Return rate"), ("Category Rank", "Rank among categories")]):
-        p.card(24 + i * 248, 70, 240, 72, m, label, tooltip_page=TT_SALES)
-    p.add("lineChart", 24, 150, 1232, 200, title="Net sales by month",
-          roles={"Category": [column("dim_date", "month_start")], "Y": [(measure("Net Sales"), "Net sales")]},
-          tooltip_page=TT_SALES, objects={"dataPoint": [{"properties": {"fill": color(TEAL)}}]})
-    p.add("tableEx", 24, 358, 1232, 342, title="All products in this category (sorted by net sales; scroll to page through)",
-          roles={"Values": [(column("dim_product", "stock_code"), "Stock code"),
-                            (column("dim_product", "product_description"), "Product"),
-                            (measure("Net Sales"), "Net sales"), (measure("Gross Sales"), "Gross sales"),
-                            (measure("Returns"), "Returns"), (measure("Return Rate"), "Return rate"),
-                            (measure("Orders"), "Orders"), (measure("Units Sold"), "Units"),
-                            (measure("Avg Order Value"), "AOV")]},
-          sort=(measure("Net Sales"), "Descending"))
+        p.kpi_tile(24 + i * 248, 70, 240, m, label, TT_SALES)
+    p.add("lineChart", 24, 162, 1232, 190, title="Net sales by month",
+          roles={"Category": [MONTH], "Y": [(measure("Net Sales"), "Net sales")]}, tooltip_page=TT_SALES,
+          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}}],
+                   "lineStyles": [{"properties": {"strokeWidth": lit(3)}}],
+                   "valueAxis": [{"properties": {"gridlineShow": lit(False), "showAxisTitle": lit(False)}}]})
+    p.table(24, 360, 1232, 340, "Products in this category", "Sorted by net sales", [
+        (column("dim_product", "stock_code"), "Stock code", 8), (column("dim_product", "product_description"), "Product", 30),
+        (measure("Net Sales"), "Net sales", 10), (measure("Gross Sales"), "Gross sales", 10),
+        (measure("Returns"), "Returns", 9), (measure("Return Rate"), "Return rate", 8),
+        (measure("Orders"), "Orders", 8), (measure("Units Sold"), "Units", 8), (measure("Avg Order Value"), "Avg order value", 9)],
+        sort=(measure("Net Sales"), "Descending"))
     pages.append(p)
 
     # Tooltip pages
-    tt_common = {"pageBinding": {"name": "tt_binding_%s", "type": "Tooltip", "referenceScope": "Default"},
-                 "type": "Tooltip", "visibility": "HiddenInViewMode"}
-
     def tooltip(name, display, heading, rows):
-        extra = json.loads(json.dumps(tt_common).replace("%s", name))
-        t = Page(name, display, width=340, height=300, **extra)
-        t.text(8, 4, 324, 30, [(heading, {"fontSize": "11pt", "fontWeight": "bold", "color": TEAL})])
-        t.add("multiRowCard", 8, 36, 324, 258, roles={"Values": [(measure(m), label) for m, label in rows]},
+        t = Page(name, display, width=340, height=290, displayOption="ActualSize",
+                 pageBinding={"name": f"tt_binding_{name}", "type": "Tooltip", "referenceScope": "Default"},
+                 type="Tooltip", visibility="HiddenInViewMode")
+        t.text(12, 8, 316, 24, [(heading, {"fontSize": "10pt", "fontWeight": "bold", "color": TEAL})])
+        t.add("multiRowCard", 8, 34, 324, 248, roles={"Values": [(measure(m), label) for m, label in rows]},
               objects={"dataLabels": [{"properties": {"fontSize": lit(12), "color": color(INK)}}],
                        "categoryLabels": [{"properties": {"fontSize": lit(9), "color": color(GREY)}}],
                        "card": [{"properties": {"barShow": lit(False), "outlineStyle": lit(0)}}]},
-              container={"title": [{"properties": {"show": lit(False)}}]})
-        t.extra["displayOption"] = "ActualSize"
+              container={"title": [NO], "border": [NO]})
         return t
 
-    pages.append(tooltip(TT_SALES, "Tooltip · Sales", "SALES CONTEXT", [
+    pages.append(tooltip(TT_SALES, "Tooltip Sales", "Sales in this selection", [
         ("Net Sales", "Net sales"), ("Net Sales % of Selection", "Share of sales in view"),
         ("Gross Sales", "Gross sales"), ("Returns", "Returns"), ("Return Rate", "Return rate"),
         ("Orders", "Orders"), ("Avg Order Value", "Average order value"),
         ("Net Sales PY", "Net sales, same period last year"), ("Net Sales YoY %", "Change vs last year"),
         ("Return Rate Change (pp)", "Return rate change vs last year")]))
-    pages.append(tooltip(TT_CUST, "Tooltip · Customers", "CUSTOMER CONTEXT", [
+    pages.append(tooltip(TT_CUST, "Tooltip Customers", "Customers in this selection", [
         ("Active Customers", "Active customers"), ("New Customers", "New customers"),
         ("Returning Customers", "Returning customers"), ("Returning Customer Rate", "Returning customer rate"),
         ("Sales per Customer", "Sales per customer"), ("Orders per Customer", "Orders per customer"),
