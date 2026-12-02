@@ -16,3 +16,4 @@ powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
 data/gold/csv/fact_sales.csv
 *.egg-info/
+
