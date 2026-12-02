@@ -1,0 +1,110 @@
+{
+  "all_time": {
+    "gross_sales": 19643861.62,
+    "returns": 716462.57,
+    "net_sales": 18927399.05,
+    "orders": 39516,
+    "avg_order_value": 497.11,
+    "active_customers": 5852,
+    "return_rate": 0.0365,
+    "units_sold": 11188061,
+    "identified_customer_sales_share": 0.8689
+  },
+  "by_year": {
+    "2009": {
+      "gross_sales": 797901.16,
+      "returns": 19558.08,
+      "net_sales": 778343.08,
+      "orders": 1666,
+      "avg_order_value": 478.93,
+      "active_customers": 951,
+      "return_rate": 0.0245,
+      "units_sold": 425218,
+      "identified_customer_sales_share": 0.8496
+    },
+    "2010": {
+      "gross_sales": 9374379.5,
+      "returns": 238551.19,
+      "net_sales": 9135828.31,
+      "orders": 19627,
+      "avg_order_value": 477.63,
+      "active_customers": 4205,
+      "return_rate": 0.0254,
+      "units_sold": 5558985,
+      "identified_customer_sales_share": 0.8767
+    },
+    "2011": {
+      "gross_sales": 9471580.96,
+      "returns": 458353.3,
+      "net_sales": 9013227.66,
+      "orders": 18223,
+      "avg_order_value": 519.76,
+      "active_customers": 4214,
+      "return_rate": 0.0484,
+      "units_sold": 5203858,
+      "identified_customer_sales_share": 0.8628
+    }
+  },
+  "top_countries_2011": [
+    {
+      "country_name": "United Kingdom",
+      "gross_sales_amount": 8019210.82,
+      "returns_amount": 428750.21,
+      "net_sales": 7590460.61
+    },
+    {
+      "country_name": "Netherlands",
+      "gross_sales_amount": 275134.86,
+      "returns_amount": 409.8,
+      "net_sales": 274725.06
+    },
+    {
+      "country_name": "Ireland",
+      "gross_sales_amount": 261167.6,
+      "returns_amount": 10467.53,
+      "net_sales": 250700.07
+    },
+    {
+      "country_name": "Germany",
+      "gross_sales_amount": 192137.41,
+      "returns_amount": 4101.19,
+      "net_sales": 188036.22
+    },
+    {
+      "country_name": "France",
+      "gross_sales_amount": 175962.69,
+      "returns_amount": 2375.45,
+      "net_sales": 173587.24
+    },
+    {
+      "country_name": "Australia",
+      "gross_sales_amount": 137138.46,
+      "returns_amount": 1153.56,
+      "net_sales": 135984.9
+    },
+    {
+      "country_name": "Switzerland",
+      "gross_sales_amount": 51840.68,
+      "returns_amount": 582.55,
+      "net_sales": 51258.13
+    },
+    {
+      "country_name": "Spain",
+      "gross_sales_amount": 54002.83,
+      "returns_amount": 3959.91,
+      "net_sales": 50042.92
+    },
+    {
+      "country_name": "Belgium",
+      "gross_sales_amount": 35327.43,
+      "returns_amount": 264.38,
+      "net_sales": 35063.05
+    },
+    {
+      "country_name": "Sweden",
+      "gross_sales_amount": 32994.53,
+      "returns_amount": 474.42,
+      "net_sales": 32520.11
+    }
+  ]
+}
