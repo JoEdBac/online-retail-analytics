@@ -1,0 +1,21 @@
+priority,match_type,pattern,line_type,is_merchandise,note
+1,exact,TEST001,Test record,false,Vendor test product; excluded from Gold facts
+2,exact,TEST002,Test record,false,Vendor test product; excluded from Gold facts
+3,exact,POST,Shipping,false,Postage charged to customer
+4,exact,DOT,Shipping,false,Dotcom postage
+5,exact,C2,Shipping,false,Carriage
+6,exact,C3,Shipping,false,Carriage (single occurrence)
+7,exact,D,Discount,false,Discount line
+8,exact,M,Manual adjustment,false,Manual price/quantity entry
+9,exact,S,Samples,false,Samples written off
+10,exact,BANK CHARGES,Fees & commissions,false,Bank charges
+11,exact,AMAZONFEE,Fees & commissions,false,Marketplace fee
+12,exact,CRUK,Fees & commissions,false,Charity commission
+13,exact,ADJUST,Accounting adjustment,false,Manual ledger adjustment
+14,exact,ADJUST2,Accounting adjustment,false,Manual ledger adjustment
+15,exact,B,Accounting adjustment,false,Adjust bad debt (invoice prefix A)
+16,regex,"^GIFT(_\d{4}_\d{2})?$",Gift voucher,false,Gift voucher sale; deferred revenue not merchandise
+17,regex,"^\d{5}[A-Z]{0,2}$",Merchandise,true,Standard catalogue item
+18,regex,"^DCGS[A-Z0-9]+$",Merchandise,true,Dotcom gift shop item
+19,regex,"^SP\d{4}$",Merchandise,true,Special item
+20,exact,PADS,Merchandise,true,Cushion pads

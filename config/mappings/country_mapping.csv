@@ -1,0 +1,44 @@
+source_country,country_name,iso2,region,market
+United Kingdom,United Kingdom,GB,United Kingdom,Domestic
+Channel Islands,Channel Islands,,United Kingdom,Domestic
+EIRE,Ireland,IE,European Union,International
+Germany,Germany,DE,European Union,International
+France,France,FR,European Union,International
+Netherlands,Netherlands,NL,European Union,International
+Spain,Spain,ES,European Union,International
+Belgium,Belgium,BE,European Union,International
+Portugal,Portugal,PT,European Union,International
+Italy,Italy,IT,European Union,International
+Sweden,Sweden,SE,European Union,International
+Cyprus,Cyprus,CY,European Union,International
+Finland,Finland,FI,European Union,International
+Austria,Austria,AT,European Union,International
+Denmark,Denmark,DK,European Union,International
+Greece,Greece,GR,European Union,International
+Poland,Poland,PL,European Union,International
+Malta,Malta,MT,European Union,International
+Lithuania,Lithuania,LT,European Union,International
+Czech Republic,Czechia,CZ,European Union,International
+European Community,EU (country not specified),,European Union,International
+Switzerland,Switzerland,CH,Other Europe,International
+Norway,Norway,NO,Other Europe,International
+Iceland,Iceland,IS,Other Europe,International
+Australia,Australia,AU,Asia-Pacific,International
+Japan,Japan,JP,Asia-Pacific,International
+Hong Kong,Hong Kong,HK,Asia-Pacific,International
+Singapore,Singapore,SG,Asia-Pacific,International
+Thailand,Thailand,TH,Asia-Pacific,International
+Korea,South Korea,KR,Asia-Pacific,International
+USA,United States,US,Americas,International
+Canada,Canada,CA,Americas,International
+Brazil,Brazil,BR,Americas,International
+West Indies,West Indies,,Americas,International
+Bermuda,Bermuda,BM,Americas,International
+United Arab Emirates,United Arab Emirates,AE,Middle East & Africa,International
+Israel,Israel,IL,Middle East & Africa,International
+Bahrain,Bahrain,BH,Middle East & Africa,International
+Lebanon,Lebanon,LB,Middle East & Africa,International
+Saudi Arabia,Saudi Arabia,SA,Middle East & Africa,International
+RSA,South Africa,ZA,Middle East & Africa,International
+Nigeria,Nigeria,NG,Middle East & Africa,International
+Unspecified,Unknown,,Unknown,Unknown
