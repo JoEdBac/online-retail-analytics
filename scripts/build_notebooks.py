@@ -13,22 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks"
 
 SETUP = """\
-import sys, subprocess
-from pathlib import Path
-
-IN_COLAB = "google.colab" in sys.modules
-if IN_COLAB:
-    REPO = "https://github.com/JoEdBac/online-retail-analytics.git"
-    if not Path("online-retail-analytics").exists():
-        subprocess.run(["git", "clone", "--depth", "1", REPO], check=True)
-    %cd online-retail-analytics
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt", "-e", "."], check=True)
-else:
-    %cd ..
-
+%cd ..
 import duckdb
 import pandas as pd
 from retail_pipeline.config import load_settings
+
 settings = load_settings()
 pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 30)"""
