@@ -1,0 +1,263 @@
+{
+  "generated_at_utc": "2026-12-02T09:18:32+00:00",
+  "passed": 31,
+  "failed": 1,
+  "checks": [
+    {
+      "check": "bronze rows reconcile to silver rows",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "1067371",
+      "expected": "1067371"
+    },
+    {
+      "check": "silver kept rows reconcile to fact rows",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "1027008",
+      "expected": "1027008"
+    },
+    {
+      "check": "silver kept amount reconciles to fact amount",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "18855330.18",
+      "expected": "18855330.18"
+    },
+    {
+      "check": "every excluded row carries a reason",
+      "layer": "silver",
+      "passed": true,
+      "blocking": false,
+      "observed": "{'Sheet overlap duplicate': 22523, 'Exact duplicate line': 11812, 'Inventory write-off': 3393, 'Zero-price line': 2618, 'Test record': 17}",
+      "expected": "all excluded rows labelled"
+    },
+    {
+      "check": "silver.invoice_no not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.stock_code not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.invoice_datetime not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.quantity not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.unit_price not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.line_type not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.country_name not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "silver.transaction_type not null",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "share of kept lines without customer id",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0.2232",
+      "expected": "<= 0.3"
+    },
+    {
+      "check": "unclassified merchandise revenue share",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0.0458",
+      "expected": "<= 0.35"
+    },
+    {
+      "check": "merchandise cancellations have negative quantity",
+      "layer": "silver",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "all cancellations have negative quantity",
+      "layer": "silver",
+      "passed": false,
+      "blocking": false,
+      "observed": "1",
+      "expected": "0"
+    },
+    {
+      "check": "dim_date.date_key unique",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_date.date_key not null",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_country.country_key unique",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_country.country_key not null",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_product.product_key unique",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_product.product_key not null",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_customer.customer_key unique",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "dim_customer.customer_key not null",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.sales_line_id unique",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.sales_line_id not null",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.date_key -> dim_date",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.country_key -> dim_country",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.product_key -> dim_product",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "fact_sales.customer_key -> dim_customer",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "check": "aggregate gross sales reconcile to fact",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "19643861.62",
+      "expected": "19643861.62"
+    },
+    {
+      "check": "aggregate returns reconcile to fact",
+      "layer": "gold",
+      "passed": true,
+      "blocking": true,
+      "observed": "716462.57",
+      "expected": "716462.57"
+    }
+  ]
+}
