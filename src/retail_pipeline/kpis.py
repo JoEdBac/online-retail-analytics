@@ -39,7 +39,12 @@ def kpi_reference(settings: Settings) -> dict:
     top = (f11.groupby("country_name")[["gross_sales_amount", "returns_amount"]].sum()
            .assign(net_sales=lambda d: d.gross_sales_amount - d.returns_amount)
            .sort_values("net_sales", ascending=False).head(10).round(2).reset_index())
+    last = fact.invoice_datetime.max()
+    same_period_prior = fact[(fact.invoice_datetime >= "2010-01-01")
+                             & (fact.invoice_datetime < last.normalize() - pd.DateOffset(years=1) + pd.Timedelta(days=1))]
     ref = {"all_time": _kpis(fact), "by_year": by_year,
+           "data_end": str(last.date()),
+           "year_2010_to_same_day_as_data_end": _kpis(same_period_prior),
            "top_countries_2011": top.to_dict(orient="records")}
     (settings.path("reports") / "kpi_reference.json").write_text(json.dumps(ref, indent=2), encoding="utf-8")
     return ref

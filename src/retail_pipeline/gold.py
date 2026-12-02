@@ -24,7 +24,9 @@ GOLD_SQL = {
             isodow(d)                                     as day_of_week_number,
             strftime(d, '%a')                             as day_of_week,
             isodow(d) >= 6                                as is_weekend
-        from range(timestamp '2009-12-01', timestamp '2012-01-01', interval 1 day) t(d)
+        from range((select date_trunc('day', min(invoice_datetime)) from gold_lines),
+                   (select date_trunc('day', max(invoice_datetime)) + interval 1 day from gold_lines),
+                   interval 1 day) t(d)
     """,
     "dim_country": """
         select row_number() over (order by country_name)::integer as country_key,

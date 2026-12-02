@@ -45,6 +45,18 @@
       "identified_customer_sales_share": 0.8628
     }
   },
+  "data_end": "2011-12-09",
+  "year_2010_to_same_day_as_data_end": {
+    "gross_sales": 9006746.07,
+    "returns": 227866.38,
+    "net_sales": 8778879.69,
+    "orders": 18907,
+    "avg_order_value": 476.37,
+    "active_customers": 4173,
+    "return_rate": 0.0253,
+    "units_sold": 5381431,
+    "identified_customer_sales_share": 0.884
+  },
   "top_countries_2011": [
     {
       "country_name": "United Kingdom",
