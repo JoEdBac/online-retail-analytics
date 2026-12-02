@@ -1,8 +1,9 @@
 {
-  "finished_at_utc": "2026-12-02T09:28:26+00:00",
+  "finished_at_utc": "2026-12-02T14:41:32+00:00",
   "steps_seconds": {
-    "gold": 1.35,
-    "validate": 0.87,
-    "export": 3.84
+    "silver": 5.66,
+    "gold": 1.62,
+    "validate": 0.9,
+    "export": 4.28
   }
 }

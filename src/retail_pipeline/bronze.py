@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from .config import Settings, get_logger
+from .config import Settings, get_logger, rel
 from .extract import latest_landing
 
 log = get_logger(__name__)
@@ -32,7 +32,7 @@ def build_bronze(settings: Settings) -> pd.DataFrame:
     meta = json.loads((landing / "extraction_metadata.json").read_text(encoding="utf-8"))
     workbook = landing / src["workbook_name"]
 
-    log.info("reading %s", workbook)
+    log.info("reading %s", rel(workbook))
     sheets = pd.read_excel(workbook, sheet_name=None, dtype=str, engine="calamine")
     check_contract(sheets, src["expected_sheets"], src["expected_columns"])
 
@@ -52,5 +52,5 @@ def build_bronze(settings: Settings) -> pd.DataFrame:
 
     out = settings.path("bronze") / "online_retail_lines.parquet"
     bronze.to_parquet(out, index=False)
-    log.info("bronze written: %s rows -> %s", len(bronze), out)
+    log.info("bronze written: %s rows -> %s", len(bronze), rel(out))
     return bronze

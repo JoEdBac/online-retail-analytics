@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from .config import Settings, get_logger
+from .config import Settings, get_logger, rel
 
 log = get_logger(__name__)
 
@@ -91,5 +91,5 @@ def extract(settings: Settings, force: bool = False) -> dict:
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     for f in (archive, workbook, meta_path):
         f.chmod(0o444)
-    log.info("landed %s (%s bytes)", workbook, meta["workbook_bytes"])
+    log.info("landed %s (%s bytes)", rel(workbook), meta["workbook_bytes"])
     return meta

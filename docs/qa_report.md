@@ -9,11 +9,11 @@ Run on 2 December 2026 on Windows 11, Python 3.12, DuckDB 2.0.1, Power BI Deskto
 | `tests/test_transformations.py` (12) | Silver rules on a synthetic workbook: no dropped rows, deterministic IDs, overlap and duplicate handling, prefixes, code casing and classes, write-offs, trimming, amounts, null customers, unmapped values raise | pass |
 | `tests/test_data_mapping.py` (10) | Mapping tables: unique keys, valid regexes, category rules on known products, every source column mapped, every mapped target exists in the built data | pass |
 | `tests/test_data_model.py` (8) | Star schema on synthetic data: fact grain, PK uniqueness, FK coverage, guest handling, returns vs gross, shipping excluded | pass |
-| `tests/test_data_quality.py` (3) | Schema contract catches renamed columns and missing sheets; all blocking checks pass on the real data | pass |
+| `tests/test_data_quality.py` (4) | Schema contract catches renamed columns and missing sheets; all blocking checks pass on the real data; RFM scores keep tied customers together | pass |
 | `tests/test_powerbi_dax.py` (8) | Queries the open Power BI model: all-time and yearly KPIs, like-for-like prior year, blank prior year without history, category rank, leader highlight | pass |
 | `reports/data_quality_report.json` (32) | Pipeline quality gate on the real data | 31 pass, 1 warning (ISSUE-006) |
 
-Total: `pytest` 41 passed. The DAX suite skips itself when Power BI Desktop isn't running.
+Total: `pytest` 42 passed. The DAX suite skips itself when Power BI Desktop isn't running.
 
 ## Notebook execution
 

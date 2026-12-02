@@ -30,3 +30,15 @@ def test_all_blocking_checks_pass_on_built_layers(settings):
     results = check_layers(*load_layers(settings), settings.quality)
     failed = [r.check for r in results if r.blocking and not r.passed]
     assert not failed, failed
+
+
+@pytest.mark.integration
+def test_rfm_scores_do_not_split_tied_customers(settings):
+    """Customers with identical order counts must get the same frequency score (no row-order dependence)."""
+    if not built_layers_exist():
+        pytest.skip("data layers not built")
+    import pandas as pd
+    customers = pd.read_parquet(settings.path("gold") / "dim_customer.parquet")
+    scored = customers[customers.lifetime_orders > 0]
+    assert (scored.groupby("lifetime_orders").f_score.nunique() == 1).all()
+    assert (scored.groupby("lifetime_gross_sales").m_score.nunique() == 1).all()

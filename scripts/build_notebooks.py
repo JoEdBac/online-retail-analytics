@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks"
 
 SETUP = """\
-%cd ..
+import os
+os.chdir("..")  # notebooks live in notebooks/; the package resolves paths from the project root
 import duckdb
 import pandas as pd
 from retail_pipeline.config import load_settings

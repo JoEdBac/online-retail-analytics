@@ -319,8 +319,7 @@ RETURN
      "Title for the overview trend chart. Reads the hidden order column: the parameter's display column is "
      "part of a composite key with its fields column, so SELECTEDVALUE on it fails."),
     ("Selection Label", "5 Labels", None,
-     """VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
-VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
+     """VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
 VAR _to = FORMAT ( MAX ( dim_date[date] ), "mmm d, yyyy" )
 RETURN _from & " to " & _to""", "Date range in the current filter context."),
     ("Drillthrough Category Label", "5 Labels", None,

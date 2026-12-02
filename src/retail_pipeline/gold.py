@@ -93,9 +93,14 @@ GOLD_SQL = {
         rfm as (
             select s.*,
                    date_diff('day', s.last_order_date, (select max(cast(dt as date)) from orders)) recency_days,
-                   ntile(5) over (partition by s.lifetime_orders > 0 order by date_diff('day', s.last_order_date, (select max(cast(dt as date)) from orders)) desc) r_score,
-                   ntile(5) over (partition by s.lifetime_orders > 0 order by s.lifetime_orders) f_score,
-                   ntile(5) over (partition by s.lifetime_orders > 0 order by s.lifetime_gross_sales) m_score
+                   -- Percentile bands, not ntile: ntile splits tied customers (e.g. the 1,618 one-order
+                   -- customers) across scores by row order, which made segments non-reproducible.
+                   least(5, 1 + floor(5 * percent_rank() over (partition by s.lifetime_orders > 0
+                       order by date_diff('day', s.last_order_date, (select max(cast(dt as date)) from orders)) desc)))::integer r_score,
+                   least(5, 1 + floor(5 * percent_rank() over (partition by s.lifetime_orders > 0
+                       order by s.lifetime_orders)))::integer f_score,
+                   least(5, 1 + floor(5 * percent_rank() over (partition by s.lifetime_orders > 0
+                       order by s.lifetime_gross_sales)))::integer m_score
             from everyone s
         )
         select row_number() over (order by r.customer_id)::integer as customer_key,

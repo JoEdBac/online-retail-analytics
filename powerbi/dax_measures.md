@@ -616,7 +616,6 @@ Date range in the current filter context.
 
 ```dax
 Selection Label =
-VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
 VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
 VAR _to = FORMAT ( MAX ( dim_date[date] ), "mmm d, yyyy" )
 RETURN _from & " to " & _to

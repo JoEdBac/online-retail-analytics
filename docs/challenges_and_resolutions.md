@@ -35,6 +35,7 @@ Every entry below happened while building this project. Commit references point 
 
 **Problem:** after removing the overlap, 11,812 lines are exact copies of another line in the same sheet (same invoice, product, quantity, price and timestamp).
 **Decision:** treat them as double-scans and keep the first occurrence. This is a judgement call; the alternative (two genuine identical lines) cannot be ruled out from the data. The lines stay in Silver with `Exact duplicate line` so the decision can be reversed in one place.
+**Sensitivity:** the excluded lines are worth £57,093 of gross merchandise sales (0.29% of the total) and £3,230 of returns, so the choice cannot change any conclusion in the report.
 **Verification:** `test_exact_duplicate_keeps_first_occurrence`.
 
 ## 5. A regex with a comma broke the mapping CSV
@@ -96,6 +97,13 @@ Every entry below happened while building this project. Commit references point 
 **Resolution:** read the hidden order column instead and map it to a label.
 **Commit:** 2c5e877
 
-## 12. Report-page tooltips not confirmed visually
+## 12. Customer segments were not reproducible
+
+**Context:** code review.
+**Problem:** RFM scores used `ntile(5)`, which splits tied values across buckets by row order. The 1,618 customers with exactly one order were split between frequency scores 1 and 2, so segment sizes could change between runs.
+**Resolution:** score with percentile bands (`1 + floor(5 * percent_rank())`), which keep tied customers together.
+**Verification:** `test_rfm_scores_do_not_split_tied_customers`; all one-order customers now score F=1.
+
+## 13. Report-page tooltips not confirmed visually
 
 **Status: open.** The tooltip pages exist, are bound to the visuals, and Power BI Desktop saves the binding exactly as the generator writes it. In testing, hovering a chart still showed the default tooltip, even with a tooltip page created in the Power BI UI, so the cause is not yet isolated. See the issue log.

@@ -37,6 +37,14 @@ def load_settings(path: Path = DEFAULT_CONFIG) -> Settings:
         return Settings(yaml.safe_load(fh))
 
 
+def rel(path: Path) -> str:
+    """Path relative to the project root, for logs that end up in committed notebook output."""
+    try:
+        return Path(path).resolve().relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
 def get_logger(name: str) -> logging.Logger:
     if not logging.getLogger().handlers:
         logging.basicConfig(

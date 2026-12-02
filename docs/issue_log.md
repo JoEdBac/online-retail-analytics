@@ -19,3 +19,5 @@
 | ISSUE-015 | Power BI | Report-page tooltips not confirmed on hover | Medium | Binding verified in saved files; needs a manual hover check | Open | n/a |
 | ISSUE-016 | Power BI | `.pbix` and `.pbit` store the builder's local Gold path as the `GoldFolder` default | Low | `.pbit` prompts for the path on open; committed TMDL uses a neutral path | Accepted | n/a |
 | ISSUE-017 | Data | Two single cancelled bulk orders (80,995 and 74,215 units) inflate gross sales and return rate in Jan and Dec 2011 | Info | Left in the data (they are real transactions); explained in docs | Accepted | n/a |
+| ISSUE-018 | Gold | RFM `ntile` split tied customers across scores by row order | Medium | Percentile bands; tie test | Resolved | (this commit) |
+| ISSUE-019 | Notebooks | Committed outputs contained the local Windows path | Low | Logs print project-relative paths; no `%cd` echo | Resolved | (this commit) |

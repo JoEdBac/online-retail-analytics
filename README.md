@@ -40,7 +40,7 @@ online-retail-analytics/
 ├── data/                 raw, bronze, silver, gold (rebuilt; small Gold CSVs committed)
 ├── docs/                 architecture, lineage, metrics, challenges, QA, Excel files
 ├── reports/              data quality report, KPI reference values, run log
-├── tests/                41 tests, including DAX tests against the live model
+├── tests/                42 tests, including DAX tests against the live model
 └── scripts/              notebook and documentation generators
 ```
 

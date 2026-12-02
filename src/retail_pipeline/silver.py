@@ -8,7 +8,7 @@ from __future__ import annotations
 import duckdb
 import pandas as pd
 
-from .config import PROJECT_ROOT, Settings, get_logger
+from .config import PROJECT_ROOT, Settings, get_logger, rel
 
 log = get_logger(__name__)
 
@@ -120,7 +120,7 @@ def build_silver(settings: Settings) -> pd.DataFrame:
     out = settings.path("silver") / "sales_lines.parquet"
     silver.to_parquet(out, index=False)
     log.info("silver written: %d rows (%d excluded) -> %s",
-             len(silver), silver.exclusion_reason.notna().sum(), out)
+             len(silver), silver.exclusion_reason.notna().sum(), rel(out))
     return silver
 
 
