@@ -1,0 +1,29 @@
+source:
+  name: Online Retail II
+  publisher: UCI Machine Learning Repository
+  dataset_id: 502
+  doi: 10.24432/C5CG6D
+  license: CC BY 4.0
+  url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+  landing_page: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+  workbook_name: online_retail_II.xlsx
+  expected_sheets: ["Year 2009-2010", "Year 2010-2011"]
+  expected_columns: [Invoice, StockCode, Description, Quantity, InvoiceDate, Price, "Customer ID", Country]
+
+paths:
+  raw: data/raw
+  bronze: data/bronze
+  silver: data/silver
+  gold: data/gold
+  reports: reports
+  mappings: config/mappings
+
+http:
+  timeout_seconds: 120
+  retries: 3
+
+quality:
+  # Fail the run if more than this share of silver rows lack a customer id.
+  max_missing_customer_share: 0.30
+  # Fail if a product description cannot be classified for more than this share of revenue.
+  max_unclassified_revenue_share: 0.35

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+
+# data is reproducible from the pipeline; only small gold extracts are versioned
+data/raw/
+data/bronze/
+data/silver/
+data/gold/*.parquet
+
+# Power BI local caches
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+data/gold/csv/fact_sales.csv
