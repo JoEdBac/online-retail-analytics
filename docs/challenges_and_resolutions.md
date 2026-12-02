@@ -12,7 +12,7 @@ Every entry below happened while building this project. Commit references point 
 **Resolution:** Silver labels the first sheet's copy `exclusion_reason = 'Sheet overlap duplicate'`. Nothing is deleted, so Bronze and Silver still reconcile row for row.
 **Verification:** `test_sheet_overlap_is_excluded_from_first_sheet_only`; the quality gate checks Bronze rows = Silver rows (1,067,371).
 **Lesson:** check how a multi-part extract is split before appending the parts. Date ranges per file is a ten-second query.
-**Commit:** 9beeb58
+**Commit:** 0327231
 
 ## 2. Column names differ from the published documentation
 
@@ -21,7 +21,7 @@ Every entry below happened while building this project. Commit references point 
 **Resolution:** the Bronze contract (`config/pipeline.yaml: expected_columns`) uses the real names and fails loudly on any change (`SchemaDriftError`). The source-to-target mapping records both spellings.
 **Verification:** `test_contract_detects_renamed_column`, `test_contract_detects_missing_sheet`.
 **Lesson:** trust the file, document the difference, and turn the assumption into a check so the next source change stops the run instead of corrupting the dashboard.
-**Commit:** d947b71
+**Commit:** 5fbf5c3
 
 ## 3. Non-product lines mixed in with merchandise
 
@@ -29,7 +29,7 @@ Every entry below happened while building this project. Commit references point 
 **Problem:** 54 stock codes are postage (`POST`, `DOT`), marketplace fees (`AMAZONFEE`, about -£261k), bank charges, manual adjustments, a bad-debt write-off (`B`, -£148k), test products and gift vouchers. Summed with merchandise, these would distort revenue and every average built on it.
 **Resolution:** `config/mappings/stock_code_classes.csv` classifies every code (exact matches first, then patterns). Only `Merchandise` lines count toward sales measures. An unmapped code raises `UnmappedValueError` instead of slipping through.
 **Verification:** `test_unmapped_stock_code_raises`, `test_shipping_is_not_counted_as_sales`; the quality gate checks no Silver line lacks a `line_type`.
-**Commit:** 9beeb58
+**Commit:** 0327231
 
 ## 4. Within-sheet exact duplicates
 
@@ -44,7 +44,7 @@ Every entry below happened while building this project. Commit references point 
 **Error:** `pandas.errors.ParserError: Expected 6 fields in line 18, saw 7`
 **Root cause:** the pattern `^\d{5}[A-Z]{0,2}$` contains a comma, so the CSV row had an extra field.
 **Resolution:** quoted the regex fields. `test_rule_tables_have_unique_priorities_and_valid_regex` now compiles every pattern.
-**Commit:** 9beeb58
+**Commit:** 0327231
 
 ## 6. Surrogate keys changed between runs
 
@@ -52,7 +52,7 @@ Every entry below happened while building this project. Commit references point 
 **Problem:** `sales_line_id` was assigned with `range()` over DuckDB's output order. DuckDB runs in parallel and does not guarantee row order, so the same line could get a different ID on the next run, which breaks lineage and any incremental load.
 **Resolution:** sort by `(source_sheet, source_row)` before assigning IDs.
 **Verification:** `test_sales_line_id_is_deterministic` shuffles the input and expects identical IDs.
-**Commit:** bb6db78
+**Commit:** 2273fac
 
 ## 7. Customers with only returns fell into "Guest"
 
@@ -60,14 +60,14 @@ Every entry below happened while building this project. Commit references point 
 **Problem:** `dim_customer` was built only from customers with a merchandise sale. A customer whose only lines were cancellations had no row, so their lines silently became customer -1 (guest).
 **Resolution:** build the dimension from every customer ID in Gold; customers without orders get the segment `Returns only` (87 customers).
 **Verification:** 0 fact lines with a customer ID mapped to -1; `test_guest_lines_map_to_unknown_customer`.
-**Commit:** e6d2b50
+**Commit:** 0d6468c
 
 ## 8. Prior-year comparison was not like-for-like
 
 **Context:** first Power BI render.
 **Problem:** Power BI showed 2011 net sales at -1.3% against 2010. The pandas reference, comparing 1 Jan-9 Dec in both years, gives +2.7%.
 **Root cause:** the data stops on 9 Dec 2011, and `SAMEPERIODLASTYEAR` treats a selection that covers every date of a month in the date table as the whole month. Because `dim_date` ends on 9 Dec 2011, "1-9 Dec 2011" looked like all of December and was compared with all of December 2010.
-**Resolution:** `dim_date` is bounded to the data range (2d61093). Prior year is computed by shifting the selected dates explicitly (`EDATE(..., -12)` with `DATESBETWEEN`), and returns blank when the prior period isn't fully covered (2010 vs Dec 2009 only). That logic now lives in one place: the `Prior year` item of the `Time Comparison` calculation group (2c5e877).
+**Resolution:** `dim_date` is bounded to the data range (cbf52bf). Prior year is computed by shifting the selected dates explicitly (`EDATE(..., -12)` with `DATESBETWEEN`), and returns blank when the prior period isn't fully covered (2010 vs Dec 2009 only). That logic now lives in one place: the `Prior year` item of the `Time Comparison` calculation group (653795a).
 **Verification:** DAX test `test_prior_year_is_like_for_like` queries the model and matches pandas to the penny; all five KPI comparisons in the report match.
 **Lesson:** time-intelligence functions assume complete periods. With a partial final month, write the shift yourself and test it against an independent number.
 
@@ -76,7 +76,7 @@ Every entry below happened while building this project. Commit references point 
 **Context:** first open of the generated project.
 **Error:** `Unsupported Table name "Measures" has been found in data model schema.`
 **Resolution:** renamed the measure table to `_Measures`.
-**Commit:** eac3ca8
+**Commit:** 0de166a
 
 ## 10. A category ranked behind itself
 
@@ -87,7 +87,7 @@ Every entry below happened while building this project. Commit references point 
 **Resolution:** compare values rounded to the penny, in the rank and in every `RANKX` used for highlighting and top-N.
 **Verification:** DAX test `test_category_rank_matches_pandas_ranking` checks all 13 categories.
 **Lesson:** never compare floating-point aggregates for equality or ordering without rounding to the business precision.
-**Commit:** 87a5305
+**Commit:** 7eaafd6
 
 ## 11. Field parameter display column can't be read alone
 
@@ -95,7 +95,7 @@ Every entry below happened while building this project. Commit references point 
 **Error:** `Column [Metric] is part of composite key, but not all columns of the composite key are included in the expression.`
 **Root cause:** in a field parameter, the visible column is grouped by the hidden fields column. `SELECTEDVALUE(Metric[Metric])` in the dynamic chart title isn't allowed.
 **Resolution:** read the hidden order column instead and map it to a label.
-**Commit:** 2c5e877
+**Commit:** 653795a
 
 ## 12. Customer segments were not reproducible
 
