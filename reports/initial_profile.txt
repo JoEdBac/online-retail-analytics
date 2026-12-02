@@ -1,0 +1,117 @@
+         n    cust    descr    inv    sc  ctry                   mn                   mx
+0  1067371  824364  1062989  53628  5305    43  2009-12-01 07:45:00  2011-12-09 12:50:00
+   p      n
+0  C  19494
+1  A      6
+   exact_dups
+0       34335
+       StockCode                                    d     n       amt
+0           POST                              POSTAGE  2122  112341.0
+1            DOT                       DOTCOM POSTAGE  1446  322647.0
+2              M                               Manual  1421  -82796.0
+3             C2                             CARRIAGE   282   13386.0
+4              D                             Discount   177  -13485.0
+5              S                              SAMPLES   104   -6066.0
+6   BANK CHARGES                         Bank Charges   102  -35563.0
+7         ADJUST  Adjustment by john on 26/01/2010 16    67    6835.0
+8      AMAZONFEE                           AMAZON FEE    43 -260764.0
+9       DCGS0058                     MISO PRETTY  GUM    31      35.0
+10  gift_0001_20   Dotcomgiftshop Gift Voucher £20.00    29     471.0
+11  gift_0001_30   Dotcomgiftshop Gift Voucher £30.00    29     610.0
+12     DCGSSGIRL                               update    25     296.0
+13      DCGSSBOY                               update    23     251.0
+14          PADS           PADS TO MATCH ALL CUSHIONS    19     -37.0
+15          CRUK                      CRUK Commission    16   -7933.0
+16  gift_0001_10   Dotcomgiftshop Gift Voucher £10.00    16     126.0
+17       TEST001              This is a test product.    15     203.0
+18      DCGS0076         SUNJAR LED NIGHT NIGHT LIGHT    15     292.0
+19      DCGS0003                  BOXED GLASS ASHTRAY    14      33.0
+20  gift_0001_50   Dotcomgiftshop Gift Voucher £50.00     8     254.0
+21  gift_0001_40   Dotcomgiftshop Gift Voucher £40.00     7     166.0
+22      DCGS0069                OOH LA LA DOGS COLLAR     6      80.0
+23             B                      Adjust bad debt     6 -147614.0
+24      DCGS0004           HAYNES CAMPER SHOULDER BAG     5      68.0
+25             m                               Manual     5      15.0
+26      DCGS0072               CAT CAMOUFLAGUE COLLAR     4      21.0
+27  gift_0001_80   Dotcomgiftshop Gift Voucher £80.00     4       0.0
+28     DCGS0066N              NAVY CUDDLES DOG HOODIE     4      17.0
+29        SP1002               KID'S CHALKBOARD/EASEL     3      15.0
+30       ADJUST2  Adjustment by Peter on Jun 25 2010      3     731.0
+31      DCGS0070                CAMOUFLAGE DOG COLLAR     3      25.0
+32  gift_0001_70   Dotcomgiftshop Gift Voucher £70.00     3      60.0
+33      DCGS0068                    DOGS NIGHT COLLAR     3      17.0
+34      DCGS0037                   KEY-RING CORKSCREW     2      13.0
+35      DCGS0062              ROAD-RAGE CAR FRESHENER     2       3.0
+36       TEST002              This is a test product.     2       1.0
+37  gift_0001_90                                  NaN     2       0.0
+38  gift_0001_60                                  NaN     2       0.0
+39      DCGS0016                                  NaN     1       0.0
+40      DCGS0060                                  NaN     1       0.0
+41      DCGS0055                                  NaN     1       0.0
+42     DCGS0066P                                  NaN     1       0.0
+43      DCGS0053                                  NaN     1       0.0
+44      DCGS0006                                  NaN     1       0.0
+45      DCGS0074                                  NaN     1       0.0
+46      DCGS0057                                  NaN     1       0.0
+47       47503J      SET/3 FLORAL GARDEN TOOLS IN BAG     1      16.0
+48      DCGS0056                                  NaN     1       0.0
+49      DCGS0041     HAYNES MINI-COOPER PLAYING CARDS     1       5.0
+50      DCGS0044              HANDZ-OFF CAR FRESHENER     1       3.0
+51     DCGSLGIRL                                  NaN     1       0.0
+52      DCGS0039                                  NaN     1       0.0
+53      DCGS0073                                 ebay     1       0.0
+54            C3                                  NaN     1       0.0
+55      DCGS0027                                  NaN     1       0.0
+56      DCGS0036                                  NaN     1       0.0
+57          GIFT                                  NaN     1       0.0
+58      DCGS0059                                  NaN     1       0.0
+59      DCGS0067                                 ebay     1       0.0
+60      DCGS0071                                  NaN     1       0.0
+61      DCGS0075                 CAMOUFLAGUE DOG LEAD     1      13.0
+62      DCGSLBOY                                  NaN     1       0.0
+   badq  badp   negq  negp  zerop  baddate  custdot
+0     0     0  22950     5   6202        0        0
+                 Country       n
+0         United Kingdom  981330
+1                   EIRE   17866
+2                Germany   17624
+3                 France   14330
+4            Netherlands    5140
+5                  Spain    3811
+6            Switzerland    3189
+7                Belgium    3123
+8               Portugal    2620
+9              Australia    1913
+10       Channel Islands    1664
+11                 Italy    1534
+12                Norway    1455
+13                Sweden    1364
+14                Cyprus    1176
+15               Finland    1049
+16               Austria     938
+17               Denmark     817
+18           Unspecified     756
+19                Greece     663
+20                 Japan     582
+21                Poland     535
+22                   USA     535
+23  United Arab Emirates     500
+24                Israel     371
+25             Hong Kong     364
+26             Singapore     346
+27                 Malta     299
+28               Iceland     253
+29                Canada     228
+30             Lithuania     189
+31                   RSA     169
+32               Bahrain     126
+33                Brazil      94
+34              Thailand      76
+35                 Korea      63
+36    European Community      61
+37               Lebanon      58
+38           West Indies      54
+39               Bermuda      34
+40               Nigeria      32
+41        Czech Republic      30
+42          Saudi Arabia      10
