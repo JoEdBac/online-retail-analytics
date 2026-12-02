@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Drillthrough Category Label"
                 }
               },
-              "queryRef": "Measures.Drillthrough Category Label",
+              "queryRef": "_Measures.Drillthrough Category Label",
               "nativeQueryRef": "Drillthrough Category Label"
             }
           ]

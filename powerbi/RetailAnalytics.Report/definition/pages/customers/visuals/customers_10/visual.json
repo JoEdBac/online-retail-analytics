@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Sales per Customer"
                 }
               },
-              "queryRef": "Measures.Sales per Customer",
+              "queryRef": "_Measures.Sales per Customer",
               "nativeQueryRef": "Sales per Customer",
               "displayName": "Sales per customer"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_customers'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

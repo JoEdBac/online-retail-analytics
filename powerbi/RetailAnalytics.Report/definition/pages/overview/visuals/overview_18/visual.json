@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             }
@@ -58,7 +58,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Net Sales"
@@ -102,6 +102,13 @@
               "expr": {
                 "Literal": {
                   "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
                 }
               }
             }
@@ -176,6 +183,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

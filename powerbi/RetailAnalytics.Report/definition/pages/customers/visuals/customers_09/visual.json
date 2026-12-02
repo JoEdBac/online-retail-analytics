@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Returning Customer Rate"
                 }
               },
-              "queryRef": "Measures.Returning Customer Rate",
+              "queryRef": "_Measures.Returning Customer Rate",
               "nativeQueryRef": "Returning Customer Rate",
               "displayName": "Returning customer rate"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_customers'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

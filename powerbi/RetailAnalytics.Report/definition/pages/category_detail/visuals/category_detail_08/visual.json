@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Gross Sales"
                 }
               },
-              "queryRef": "Measures.Gross Sales",
+              "queryRef": "_Measures.Gross Sales",
               "nativeQueryRef": "Gross Sales",
               "displayName": "Gross sales"
             },
@@ -80,13 +80,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Returns"
                 }
               },
-              "queryRef": "Measures.Returns",
+              "queryRef": "_Measures.Returns",
               "nativeQueryRef": "Returns",
               "displayName": "Returns"
             },
@@ -95,13 +95,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate"
                 }
               },
-              "queryRef": "Measures.Return Rate",
+              "queryRef": "_Measures.Return Rate",
               "nativeQueryRef": "Return Rate",
               "displayName": "Return rate"
             },
@@ -110,13 +110,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders"
                 }
               },
-              "queryRef": "Measures.Orders",
+              "queryRef": "_Measures.Orders",
               "nativeQueryRef": "Orders",
               "displayName": "Orders"
             },
@@ -125,13 +125,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Units Sold"
                 }
               },
-              "queryRef": "Measures.Units Sold",
+              "queryRef": "_Measures.Units Sold",
               "nativeQueryRef": "Units Sold",
               "displayName": "Units"
             },
@@ -140,13 +140,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Avg Order Value"
                 }
               },
-              "queryRef": "Measures.Avg Order Value",
+              "queryRef": "_Measures.Avg Order Value",
               "nativeQueryRef": "Avg Order Value",
               "displayName": "AOV"
             }
@@ -160,7 +160,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Net Sales"

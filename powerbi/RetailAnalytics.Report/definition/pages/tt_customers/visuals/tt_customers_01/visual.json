@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Active Customers"
                 }
               },
-              "queryRef": "Measures.Active Customers",
+              "queryRef": "_Measures.Active Customers",
               "nativeQueryRef": "Active Customers",
               "displayName": "Active customers"
             },
@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "New Customers"
                 }
               },
-              "queryRef": "Measures.New Customers",
+              "queryRef": "_Measures.New Customers",
               "nativeQueryRef": "New Customers",
               "displayName": "New customers"
             },
@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Returning Customers"
                 }
               },
-              "queryRef": "Measures.Returning Customers",
+              "queryRef": "_Measures.Returning Customers",
               "nativeQueryRef": "Returning Customers",
               "displayName": "Returning customers"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Returning Customer Rate"
                 }
               },
-              "queryRef": "Measures.Returning Customer Rate",
+              "queryRef": "_Measures.Returning Customer Rate",
               "nativeQueryRef": "Returning Customer Rate",
               "displayName": "Returning customer rate"
             },
@@ -80,13 +80,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Sales per Customer"
                 }
               },
-              "queryRef": "Measures.Sales per Customer",
+              "queryRef": "_Measures.Sales per Customer",
               "nativeQueryRef": "Sales per Customer",
               "displayName": "Sales per customer"
             },
@@ -95,13 +95,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders per Customer"
                 }
               },
-              "queryRef": "Measures.Orders per Customer",
+              "queryRef": "_Measures.Orders per Customer",
               "nativeQueryRef": "Orders per Customer",
               "displayName": "Orders per customer"
             },
@@ -110,13 +110,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Active Customers PY"
                 }
               },
-              "queryRef": "Measures.Active Customers PY",
+              "queryRef": "_Measures.Active Customers PY",
               "nativeQueryRef": "Active Customers PY",
               "displayName": "Active customers, same period last year"
             },
@@ -125,13 +125,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Active Customers YoY %"
                 }
               },
-              "queryRef": "Measures.Active Customers YoY %",
+              "queryRef": "_Measures.Active Customers YoY %",
               "nativeQueryRef": "Active Customers YoY %",
               "displayName": "Change vs last year"
             },
@@ -140,13 +140,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             }

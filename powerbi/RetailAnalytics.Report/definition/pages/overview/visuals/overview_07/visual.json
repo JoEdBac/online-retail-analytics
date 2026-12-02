@@ -3,9 +3,9 @@
   "name": "overview_07",
   "position": {
     "x": 24,
-    "y": 136,
+    "y": 134,
     "z": 700,
-    "height": 72,
+    "height": 70,
     "width": 240,
     "tabOrder": 700
   },
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders"
                 }
               },
-              "queryRef": "Measures.Orders",
+              "queryRef": "_Measures.Orders",
               "nativeQueryRef": "Orders",
               "displayName": "Orders"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

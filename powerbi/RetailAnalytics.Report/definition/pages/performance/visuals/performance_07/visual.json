@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders"
                 }
               },
-              "queryRef": "Measures.Orders",
+              "queryRef": "_Measures.Orders",
               "nativeQueryRef": "Orders",
               "displayName": "Orders"
             }
@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Avg Order Value"
                 }
               },
-              "queryRef": "Measures.Avg Order Value",
+              "queryRef": "_Measures.Avg Order Value",
               "nativeQueryRef": "Avg Order Value",
               "displayName": "Average order value"
             }
@@ -88,7 +88,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Orders"
+            "metadata": "_Measures.Orders"
           }
         },
         {
@@ -106,7 +106,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Avg Order Value"
+            "metadata": "_Measures.Avg Order Value"
           }
         }
       ]
@@ -178,6 +178,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

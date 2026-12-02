@@ -38,13 +38,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             },
@@ -53,13 +53,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales PY"
                 }
               },
-              "queryRef": "Measures.Net Sales PY",
+              "queryRef": "_Measures.Net Sales PY",
               "nativeQueryRef": "Net Sales PY",
               "displayName": "Net sales, prior year"
             }
@@ -84,7 +84,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Net Sales"
+            "metadata": "_Measures.Net Sales"
           }
         },
         {
@@ -102,7 +102,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Net Sales PY"
+            "metadata": "_Measures.Net Sales PY"
           }
         }
       ],
@@ -147,7 +147,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net sales by month vs same month last year'"
+                  "Value": "'Net sales by month vs same month last year (Dec 2011 covers 1–9 Dec only)'"
                 }
               }
             },
@@ -200,6 +200,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

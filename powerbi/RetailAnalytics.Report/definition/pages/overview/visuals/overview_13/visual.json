@@ -3,9 +3,9 @@
   "name": "overview_13",
   "position": {
     "x": 768,
-    "y": 136,
+    "y": 134,
     "z": 1300,
-    "height": 72,
+    "height": 70,
     "width": 240,
     "tabOrder": 1300
   },
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Active Customers"
                 }
               },
-              "queryRef": "Measures.Active Customers",
+              "queryRef": "_Measures.Active Customers",
               "nativeQueryRef": "Active Customers",
               "displayName": "Active customers"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_customers'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_country.region",
-              "nativeQueryRef": "region"
+              "nativeQueryRef": "region",
+              "displayName": "Region / country"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "dim_country.country_name",
-              "nativeQueryRef": "country_name"
+              "nativeQueryRef": "country_name",
+              "displayName": "Country"
             }
           ]
         },
@@ -52,13 +54,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             },
@@ -67,13 +69,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales YoY %"
                 }
               },
-              "queryRef": "Measures.Net Sales YoY %",
+              "queryRef": "_Measures.Net Sales YoY %",
               "nativeQueryRef": "Net Sales YoY %",
               "displayName": "YoY"
             },
@@ -82,13 +84,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders"
                 }
               },
-              "queryRef": "Measures.Orders",
+              "queryRef": "_Measures.Orders",
               "nativeQueryRef": "Orders",
               "displayName": "Orders"
             },
@@ -97,13 +99,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Avg Order Value"
                 }
               },
-              "queryRef": "Measures.Avg Order Value",
+              "queryRef": "_Measures.Avg Order Value",
               "nativeQueryRef": "Avg Order Value",
               "displayName": "AOV"
             },
@@ -112,13 +114,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Active Customers"
                 }
               },
-              "queryRef": "Measures.Active Customers",
+              "queryRef": "_Measures.Active Customers",
               "nativeQueryRef": "Active Customers",
               "displayName": "Customers"
             },
@@ -127,13 +129,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate"
                 }
               },
-              "queryRef": "Measures.Return Rate",
+              "queryRef": "_Measures.Return Rate",
               "nativeQueryRef": "Return Rate",
               "displayName": "Return rate"
             }
@@ -147,7 +149,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Measures"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Net Sales"
@@ -226,6 +228,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

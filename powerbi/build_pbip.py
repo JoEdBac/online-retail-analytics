@@ -74,6 +74,20 @@ M_TYPES = {"int64": "Int64.Type", "double": "type number", "string": "type text"
 
 GBP, GBP0, PCT, INT = "\\£#,0.00", "\\£#,0", "0.0%", "#,0"
 
+def prior_year(expr: str) -> str:
+    """Same calendar dates one year earlier.
+
+    SAMEPERIODLASTYEAR is not used: dim_date ends on 9 Dec 2011, so DAX treats
+    1-9 Dec 2011 as a complete month and compares it with all of Dec 2010.
+    """
+    return f"""IF (
+    [Prior Year Available] = 1,
+    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+    RETURN CALCULATE ( {expr}, DATESBETWEEN ( dim_date[date], _from, _to ) )
+)"""
+
+
 # (name, folder, format, expression, description)
 MEASURES = [
     ("Gross Sales", "1 Sales", GBP0, "SUM ( fact_sales[gross_sales_amount] )",
@@ -132,24 +146,24 @@ RETURN
 RETURN IF ( EDATE ( MIN ( dim_date[date] ), -12 ) >= _dataStart, 1, 0 )""",
      "1 when the whole prior-year period lies inside the data range (starts 1 Dec 2009)."),
     ("Net Sales PY", "3 Prior year", GBP0,
-     "IF ( [Prior Year Available] = 1, CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )",
+     prior_year("[Net Sales]"),
      "Net Sales for the same dates one year earlier. Blank when that period is not fully covered."),
     ("Net Sales YoY %", "3 Prior year", "+0.0%;-0.0%;0.0%",
      "DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] )", "Relative change vs prior year."),
     ("Orders PY", "3 Prior year", INT,
-     "IF ( [Prior Year Available] = 1, CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )", ""),
+     prior_year("[Orders]"), ""),
     ("Orders YoY %", "3 Prior year", "+0.0%;-0.0%;0.0%", "DIVIDE ( [Orders] - [Orders PY], [Orders PY] )", ""),
     ("Avg Order Value PY", "3 Prior year", GBP,
-     "IF ( [Prior Year Available] = 1, CALCULATE ( [Avg Order Value], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )", ""),
+     prior_year("[Avg Order Value]"), ""),
     ("Avg Order Value YoY %", "3 Prior year", "+0.0%;-0.0%;0.0%",
      "DIVIDE ( [Avg Order Value] - [Avg Order Value PY], [Avg Order Value PY] )", ""),
     ("Return Rate PY", "3 Prior year", "0.00%",
-     "IF ( [Prior Year Available] = 1, CALCULATE ( [Return Rate], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )", ""),
+     prior_year("[Return Rate]"), ""),
     ("Return Rate Change (pp)", "3 Prior year", "+0.00\" pp\";-0.00\" pp\";0.00\" pp\"",
      "IF ( NOT ISBLANK ( [Return Rate PY] ), ( [Return Rate] - [Return Rate PY] ) * 100 )",
      "Percentage-point change in Return Rate vs prior year."),
     ("Active Customers PY", "3 Prior year", INT,
-     "IF ( [Prior Year Available] = 1, CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )", ""),
+     prior_year("[Active Customers]"), ""),
     ("Active Customers YoY %", "3 Prior year", "+0.0%;-0.0%;0.0%",
      "DIVIDE ( [Active Customers] - [Active Customers PY], [Active Customers PY] )", ""),
     ("Country Rank", "4 Ranking", "0",
@@ -160,19 +174,19 @@ RETURN IF ( EDATE ( MIN ( dim_date[date] ), -12 ) >= _dataStart, 1, 0 )""",
      "Rank of the category by Net Sales among the categories in the current selection."),
     ("Net Sales vs PY Label", "5 Labels", None,
      """VAR _d = [Net Sales YoY %]
-RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
+RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
     ("Orders vs PY Label", "5 Labels", None,
      """VAR _d = [Orders YoY %]
-RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
+RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
     ("AOV vs PY Label", "5 Labels", None,
      """VAR _d = [Avg Order Value YoY %]
-RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
+RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
     ("Customers vs PY Label", "5 Labels", None,
      """VAR _d = [Active Customers YoY %]
-RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
+RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )""", ""),
     ("Return Rate vs PY Label", "5 Labels", None,
      """VAR _d = [Return Rate Change (pp)]
-RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )""", ""),
+RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )""", ""),
     ("Selection Label", "5 Labels", None,
      """VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
 VAR _from = FORMAT ( MIN ( dim_date[date] ), "d mmm yyyy" )
@@ -225,7 +239,7 @@ def write_model(gold_folder: str) -> None:
     (d / "tables").mkdir(parents=True, exist_ok=True)
     (SM / "definition.pbism").write_text(json.dumps({"version": "4.2", "settings": {}}, indent=2), encoding="utf-8")
     (d / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n", encoding="utf-8")
-    tables = list(COLUMNS) + ["Measures"]
+    tables = list(COLUMNS) + ["_Measures"]
     (d / "model.tmdl").write_text(
         "model Model\n\tculture: en-GB\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n"
         "\tsourceQueryCulture: en-GB\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n"
@@ -243,7 +257,7 @@ def write_model(gold_folder: str) -> None:
         body = header + "\n" + tmdl_columns(table) + "\n\n" + tmdl_partition(table) + "\n\n\tannotation PBI_ResultType = Table\n"
         (d / "tables" / f"{table}.tmdl").write_text(body, encoding="utf-8")
 
-    parts = [f"table Measures\n\tlineageTag: {tag('Measures')}\n"]
+    parts = [f"table _Measures\n\tlineageTag: {tag('_Measures')}\n"]
     for name, folder, fmt, expr, desc in MEASURES:
         lines = []
         for line in (desc.splitlines() if desc else []):
@@ -261,19 +275,19 @@ def write_model(gold_folder: str) -> None:
     parts.append(f"""\tcolumn Placeholder
 		dataType: string
 		isHidden
-		lineageTag: {tag('Measures', 'Placeholder')}
+		lineageTag: {tag("_Measures", "Placeholder")}
 		summarizeBy: none
 		sourceColumn: Placeholder
 
 		annotation SummarizationSetBy = Automatic
 
-	partition Measures = m
+	partition _Measures = m
 		mode: import
 		source = #table(type table [Placeholder = text], {{}})
 
 	annotation PBI_ResultType = Table
 """)
-    (d / "tables" / "Measures.tmdl").write_text("\n".join(parts), encoding="utf-8")
+    (d / "tables" / "_Measures.tmdl").write_text("\n".join(parts), encoding="utf-8")
 
     rels = []
     for fk, dim in [("date_key", "dim_date"), ("product_key", "dim_product"),
@@ -299,7 +313,7 @@ def color(hex_code: str) -> dict:
 
 
 def measure(name: str) -> dict:
-    return {"Measure": {"Expression": {"SourceRef": {"Entity": "Measures"}}, "Property": name}}
+    return {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": name}}
 
 
 def column(table: str, name: str) -> dict:
@@ -341,7 +355,8 @@ class Page:
                                             "fontColor": color(INK), "bold": lit(True)}}]
         if tooltip_page:
             vco["visualTooltip"] = [{"properties": {"show": lit(True), "type": lit("ReportPage"),
-                                                    "section": lit(tooltip_page)}}]
+                                                    "section": lit(tooltip_page),
+                                                    "showChartSpecificTooltips": lit(False)}}]
         if vco:
             visual["visualContainerObjects"] = vco
         if vtype not in ("textbox", "pageNavigator", "shape"):
@@ -373,13 +388,24 @@ class Page:
             "labels": [{"properties": {"fontSize": lit(9), "color": color(GREY)}}],
             "categoryLabels": [{"properties": {"show": lit(False)}}],
         }, container={"title": [{"properties": {"show": lit(False)}}],
-                      "background": [{"properties": {"show": lit(False)}}]})
+                      "background": [{"properties": {"show": lit(False)}}],
+                      "border": [{"properties": {"show": lit(False)}}],
+                      "padding": [{"properties": {"top": lit(0), "bottom": lit(0)}}]})
 
-    def slicer(self, x, y, w, h, table: str, col: str, title: str):
-        self.add("slicer", x, y, w, h, roles={"Values": [column(table, col)]}, objects={
+    def slicer(self, x, y, w, h, table: str, col: str, title: str, default=None):
+        objects = {
             "data": [{"properties": {"mode": lit("Dropdown")}}],
             "header": [{"properties": {"show": lit(True), "text": lit(title), "fontColor": color(GREY)}}],
-        })
+        }
+        if default is not None:
+            value = f"{default}L" if isinstance(default, int) else f"'{default}'"
+            objects["general"] = [{"properties": {"filter": {"filter": {
+                "Version": 2, "From": [{"Name": "s", "Entity": table, "Type": 0}],
+                "Where": [{"Condition": {"In": {
+                    "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": col}}],
+                    "Values": [[{"Literal": {"Value": value}}]]}}}]}}}}]
+        self.add("slicer", x, y, w, h, roles={"Values": [column(table, col)]}, objects=objects,
+                 container={"title": [{"properties": {"show": lit(False)}}]})
 
     def files(self) -> dict[str, dict]:
         page = {"$schema": f"{SCHEMA}/page/2.1.0/schema.json", "name": self.name,
@@ -392,13 +418,13 @@ class Page:
 
 
 def header(page: Page, title: str, subtitle: str) -> None:
-    page.text(24, 10, 640, 52, [(title, {"fontSize": "18pt", "fontWeight": "bold", "color": INK}),
-                                (subtitle, {"fontSize": "10pt", "color": GREY})])
+    page.text(24, 6, 660, 60, [(title, {"fontSize": "16pt", "fontWeight": "bold", "color": INK}),
+                               (subtitle, {"fontSize": "9pt", "color": GREY})])
     page.add("pageNavigator", 700, 18, 556, 36)
 
 
 def slicers(page: Page) -> None:
-    page.slicer(24, 70, 180, 56, "dim_date", "year", "Year")
+    page.slicer(24, 70, 180, 56, "dim_date", "year", "Year", default=2011)
     page.slicer(212, 70, 180, 56, "dim_country", "market", "Market")
     page.slicer(400, 70, 200, 56, "dim_country", "region", "Region")
     page.slicer(608, 70, 220, 56, "dim_product", "product_category", "Product category")
@@ -425,21 +451,22 @@ def build_pages() -> list[Page]:
             ("Return Rate", "Return rate", "Return Rate vs PY Label")]
     for i, (m, label, d) in enumerate(kpis):
         x = 24 + i * 248
-        p.card(x, 136, 240, 72, m, label, tooltip_page=TT_CUST if m == "Active Customers" else TT_SALES)
-        p.delta(x, 208, 240, 26, d)
-    p.add("lineChart", 24, 244, 800, 226, title="Net sales by month vs same month last year",
+        p.card(x, 134, 240, 70, m, label, tooltip_page=TT_CUST if m == "Active Customers" else TT_SALES)
+        p.delta(x, 204, 240, 34, d)
+    p.add("lineChart", 24, 244, 800, 226, title="Net sales by month vs same month last year (Dec 2011 covers 1–9 Dec only)",
           roles={"Category": [column("dim_date", "month_start")],
                  "Y": [(measure("Net Sales"), "Net sales"), (measure("Net Sales PY"), "Net sales, prior year")]},
           tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Measures.Net Sales"}},
-                                 {"properties": {"fill": color("#B8BFCC")}, "selector": {"metadata": "Measures.Net Sales PY"}}],
+          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "_Measures.Net Sales"}},
+                                 {"properties": {"fill": color("#B8BFCC")}, "selector": {"metadata": "_Measures.Net Sales PY"}}],
                    "categoryAxis": [{"properties": {"showAxisTitle": lit(False)}}],
                    "valueAxis": [{"properties": {"showAxisTitle": lit(False)}}]})
     p.add("clusteredBarChart", 832, 244, 424, 226, title="Net sales by region",
           roles={"Category": [column("dim_country", "region")], "Y": [(measure("Net Sales"), "Net sales")]},
           sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
           objects={"dataPoint": [{"properties": {"fill": color(INK)}}],
-                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000000)}}]})
+                   "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000000),
+                                              "labelPrecision": lit(2)}}]})
     p.add("clusteredBarChart", 24, 478, 616, 222, title="Net sales by product category (right-click a bar to drill through)",
           roles={"Category": [column("dim_product", "product_category")], "Y": [(measure("Net Sales"), "Net sales")]},
           sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES,
@@ -465,10 +492,10 @@ def build_pages() -> list[Page]:
           roles={"Category": [column("dim_date", "month_start")], "Y": [(measure("Orders"), "Orders")],
                  "Y2": [(measure("Avg Order Value"), "Average order value")]},
           tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color("#9FC9CF")}, "selector": {"metadata": "Measures.Orders"}},
-                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "Measures.Avg Order Value"}}]})
+          objects={"dataPoint": [{"properties": {"fill": color("#9FC9CF")}, "selector": {"metadata": "_Measures.Orders"}},
+                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Avg Order Value"}}]})
     p.add("pivotTable", 832, 136, 424, 270, title="Net sales by category and year",
-          roles={"Rows": [column("dim_product", "product_category")], "Columns": [column("dim_date", "year")],
+          roles={"Rows": [(column("dim_product", "product_category"), "Category")], "Columns": [(column("dim_date", "year"), "Year")],
                  "Values": [(measure("Net Sales"), "Net sales")]},
           sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_SALES)
     p.add("clusteredBarChart", 24, 414, 400, 286, title="Return rate by product category",
@@ -497,15 +524,15 @@ def build_pages() -> list[Page]:
           roles={"Category": [column("dim_date", "month_start")],
                  "Y": [(measure("New Customers"), "New"), (measure("Returning Customers"), "Returning")]},
           tooltip_page=TT_CUST,
-          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "Measures.New Customers"}},
-                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "Measures.Returning Customers"}}]})
+          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "_Measures.New Customers"}},
+                                 {"properties": {"fill": color(INK)}, "selector": {"metadata": "_Measures.Returning Customers"}}]})
     p.add("clusteredBarChart", 648, 224, 608, 240, title="Net sales by RFM segment (customer health at 9 Dec 2011)",
           roles={"Category": [column("dim_customer", "rfm_segment")], "Y": [(measure("Net Sales"), "Net sales")]},
           sort=(measure("Net Sales"), "Descending"), tooltip_page=TT_CUST,
           objects={"dataPoint": [{"properties": {"fill": color(TEAL)}}],
                    "labels": [{"properties": {"show": lit(True), "labelDisplayUnits": lit(1000)}}]})
     p.add("pivotTable", 24, 472, 1232, 228, title="Market scorecard (expand a region to see countries)",
-          roles={"Rows": [column("dim_country", "region"), column("dim_country", "country_name")],
+          roles={"Rows": [(column("dim_country", "region"), "Region / country"), (column("dim_country", "country_name"), "Country")],
                  "Values": [(measure("Net Sales"), "Net sales"), (measure("Net Sales YoY %"), "YoY"),
                             (measure("Orders"), "Orders"), (measure("Avg Order Value"), "AOV"),
                             (measure("Active Customers"), "Customers"), (measure("Return Rate"), "Return rate")]},
@@ -514,7 +541,7 @@ def build_pages() -> list[Page]:
 
     # 4 Drill-through: category detail
     cat_field = column("dim_product", "product_category")
-    p = Page(DT_CATEGORY, "Category Detail",
+    p = Page(DT_CATEGORY, "Category Detail", visibility="HiddenInViewMode",
              pageBinding={"name": "dt_category_binding", "type": "Drillthrough", "referenceScope": "Default",
                           "parameters": [{"name": "dt_category_param", "boundFilter": "dt_category_filter",
                                           "fieldExpr": cat_field}]},
@@ -614,7 +641,7 @@ def write_report() -> None:
             "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources", "items": [
                 {"name": "RetailAnalyticsTheme.json", "path": "RetailAnalyticsTheme.json", "type": "CustomTheme"}]}],
             "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True,
-                         "allowChangeFilterTypes": True, "useEnhancedTooltips": True},
+                         "allowChangeFilterTypes": True},
         },
     }
     pages = build_pages()

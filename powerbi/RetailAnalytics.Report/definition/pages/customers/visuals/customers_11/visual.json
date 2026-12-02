@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Identified Sales Share"
                 }
               },
-              "queryRef": "Measures.Identified Sales Share",
+              "queryRef": "_Measures.Identified Sales Share",
               "nativeQueryRef": "Identified Sales Share",
               "displayName": "Sales from identified customers"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_customers'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

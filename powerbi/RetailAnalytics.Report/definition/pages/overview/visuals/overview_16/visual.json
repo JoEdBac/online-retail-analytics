@@ -3,9 +3,9 @@
   "name": "overview_16",
   "position": {
     "x": 1016,
-    "y": 208,
+    "y": 204,
     "z": 1600,
-    "height": 26,
+    "height": 34,
     "width": 240,
     "tabOrder": 1600
   },
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate vs PY Label"
                 }
               },
-              "queryRef": "Measures.Return Rate vs PY Label",
+              "queryRef": "_Measures.Return Rate vs PY Label",
               "nativeQueryRef": "Return Rate vs PY Label"
             }
           ]
@@ -93,6 +93,39 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

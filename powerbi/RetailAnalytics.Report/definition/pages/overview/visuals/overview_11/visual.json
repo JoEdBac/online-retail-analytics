@@ -3,9 +3,9 @@
   "name": "overview_11",
   "position": {
     "x": 520,
-    "y": 136,
+    "y": 134,
     "z": 1100,
-    "height": 72,
+    "height": 70,
     "width": 240,
     "tabOrder": 1100
   },
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Avg Order Value"
                 }
               },
-              "queryRef": "Measures.Avg Order Value",
+              "queryRef": "_Measures.Avg Order Value",
               "nativeQueryRef": "Avg Order Value",
               "displayName": "Average order value"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

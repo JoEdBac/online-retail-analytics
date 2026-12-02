@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales"
                 }
               },
-              "queryRef": "Measures.Net Sales",
+              "queryRef": "_Measures.Net Sales",
               "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             },
@@ -35,13 +35,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales % of Selection"
                 }
               },
-              "queryRef": "Measures.Net Sales % of Selection",
+              "queryRef": "_Measures.Net Sales % of Selection",
               "nativeQueryRef": "Net Sales % of Selection",
               "displayName": "Share of sales in view"
             },
@@ -50,13 +50,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Gross Sales"
                 }
               },
-              "queryRef": "Measures.Gross Sales",
+              "queryRef": "_Measures.Gross Sales",
               "nativeQueryRef": "Gross Sales",
               "displayName": "Gross sales"
             },
@@ -65,13 +65,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Returns"
                 }
               },
-              "queryRef": "Measures.Returns",
+              "queryRef": "_Measures.Returns",
               "nativeQueryRef": "Returns",
               "displayName": "Returns"
             },
@@ -80,13 +80,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate"
                 }
               },
-              "queryRef": "Measures.Return Rate",
+              "queryRef": "_Measures.Return Rate",
               "nativeQueryRef": "Return Rate",
               "displayName": "Return rate"
             },
@@ -95,13 +95,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Orders"
                 }
               },
-              "queryRef": "Measures.Orders",
+              "queryRef": "_Measures.Orders",
               "nativeQueryRef": "Orders",
               "displayName": "Orders"
             },
@@ -110,13 +110,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Avg Order Value"
                 }
               },
-              "queryRef": "Measures.Avg Order Value",
+              "queryRef": "_Measures.Avg Order Value",
               "nativeQueryRef": "Avg Order Value",
               "displayName": "Average order value"
             },
@@ -125,13 +125,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales PY"
                 }
               },
-              "queryRef": "Measures.Net Sales PY",
+              "queryRef": "_Measures.Net Sales PY",
               "nativeQueryRef": "Net Sales PY",
               "displayName": "Net sales, same period last year"
             },
@@ -140,13 +140,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Net Sales YoY %"
                 }
               },
-              "queryRef": "Measures.Net Sales YoY %",
+              "queryRef": "_Measures.Net Sales YoY %",
               "nativeQueryRef": "Net Sales YoY %",
               "displayName": "Change vs last year"
             },
@@ -155,13 +155,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate Change (pp)"
                 }
               },
-              "queryRef": "Measures.Return Rate Change (pp)",
+              "queryRef": "_Measures.Return Rate Change (pp)",
               "nativeQueryRef": "Return Rate Change (pp)",
               "displayName": "Return rate change vs last year"
             }

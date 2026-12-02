@@ -3,10 +3,10 @@
   "name": "performance_00",
   "position": {
     "x": 24,
-    "y": 10,
+    "y": 6,
     "z": 0,
-    "height": 52,
-    "width": 640,
+    "height": 60,
+    "width": 660,
     "tabOrder": 0
   },
   "visual": {
@@ -21,7 +21,7 @@
                   {
                     "value": "Sales Performance",
                     "textStyle": {
-                      "fontSize": "18pt",
+                      "fontSize": "16pt",
                       "fontWeight": "bold",
                       "color": "#1F2A44"
                     }
@@ -33,7 +33,7 @@
                   {
                     "value": "Order volume, basket value, returns and product mix",
                     "textStyle": {
-                      "fontSize": "10pt",
+                      "fontSize": "9pt",
                       "color": "#6B7280"
                     }
                   }

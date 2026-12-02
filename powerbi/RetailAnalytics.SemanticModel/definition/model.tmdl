@@ -6,11 +6,11 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["GoldFolder", "fact_sales", "dim_date", "dim_product", "dim_customer", "dim_country", "Measures"]
+annotation PBI_QueryOrder = ["GoldFolder", "fact_sales", "dim_date", "dim_product", "dim_customer", "dim_country", "_Measures"]
 
 ref table fact_sales
 ref table dim_date
 ref table dim_product
 ref table dim_customer
 ref table dim_country
-ref table Measures
+ref table _Measures

@@ -1,5 +1,5 @@
-table Measures
-	lineageTag: 83380cc4-4b69-5309-a947-b92eb292a1e7
+table _Measures
+	lineageTag: 2ecada94-9392-5df8-919f-4ab412d1a93c
 
 	/// Merchandise value on sale invoices. Excludes postage, fees, adjustments and gift vouchers.
 	measure 'Gross Sales' = SUM ( fact_sales[gross_sales_amount] )
@@ -128,7 +128,13 @@ table Measures
 		lineageTag: f4470f94-7480-5df0-a786-7e4866206215
 
 	/// Net Sales for the same dates one year earlier. Blank when that period is not fully covered.
-	measure 'Net Sales PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+	measure 'Net Sales PY' =
+			IF (
+			    [Prior Year Available] = 1,
+			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+			    RETURN CALCULATE ( [Net Sales], DATESBETWEEN ( dim_date[date], _from, _to ) )
+			)
 		formatString: \£#,0
 		displayFolder: 3 Prior year
 		lineageTag: f43b8249-e157-5fe8-87cb-2cfdd61479f7
@@ -139,7 +145,13 @@ table Measures
 		displayFolder: 3 Prior year
 		lineageTag: d94bf2bb-7197-5f70-b131-d4984bd3d816
 
-	measure 'Orders PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+	measure 'Orders PY' =
+			IF (
+			    [Prior Year Available] = 1,
+			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+			    RETURN CALCULATE ( [Orders], DATESBETWEEN ( dim_date[date], _from, _to ) )
+			)
 		formatString: #,0
 		displayFolder: 3 Prior year
 		lineageTag: 897fd286-5b26-5376-b25f-104fbfb1bac5
@@ -149,7 +161,13 @@ table Measures
 		displayFolder: 3 Prior year
 		lineageTag: 567362d7-b1f0-5d25-90fc-1dabce7b5555
 
-	measure 'Avg Order Value PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Avg Order Value], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+	measure 'Avg Order Value PY' =
+			IF (
+			    [Prior Year Available] = 1,
+			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+			    RETURN CALCULATE ( [Avg Order Value], DATESBETWEEN ( dim_date[date], _from, _to ) )
+			)
 		formatString: \£#,0.00
 		displayFolder: 3 Prior year
 		lineageTag: 68fc611b-b330-59f2-85b9-6857aea2824c
@@ -159,7 +177,13 @@ table Measures
 		displayFolder: 3 Prior year
 		lineageTag: d31de16a-809a-5940-b924-430a05dcfbcc
 
-	measure 'Return Rate PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Return Rate], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+	measure 'Return Rate PY' =
+			IF (
+			    [Prior Year Available] = 1,
+			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+			    RETURN CALCULATE ( [Return Rate], DATESBETWEEN ( dim_date[date], _from, _to ) )
+			)
 		formatString: 0.00%
 		displayFolder: 3 Prior year
 		lineageTag: 6a8dff9b-edec-5863-b5a9-36da5360c143
@@ -170,7 +194,13 @@ table Measures
 		displayFolder: 3 Prior year
 		lineageTag: 32c6208a-eb35-5c29-9cc8-8f1879f8ed93
 
-	measure 'Active Customers PY' = IF ( [Prior Year Available] = 1, CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( dim_date[date] ) ) )
+	measure 'Active Customers PY' =
+			IF (
+			    [Prior Year Available] = 1,
+			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+			    RETURN CALCULATE ( [Active Customers], DATESBETWEEN ( dim_date[date], _from, _to ) )
+			)
 		formatString: #,0
 		displayFolder: 3 Prior year
 		lineageTag: fde26862-d7c0-5f99-889d-90ac6f6aefb4
@@ -194,31 +224,31 @@ table Measures
 
 	measure 'Net Sales vs PY Label' =
 			VAR _d = [Net Sales YoY %]
-			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
 		displayFolder: 5 Labels
 		lineageTag: 9bafc97f-96b5-554e-a681-9bcdd0564710
 
 	measure 'Orders vs PY Label' =
 			VAR _d = [Orders YoY %]
-			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
 		displayFolder: 5 Labels
 		lineageTag: 4149c81c-c53a-5e47-b403-1a9ca9259e37
 
 	measure 'AOV vs PY Label' =
 			VAR _d = [Avg Order Value YoY %]
-			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
 		displayFolder: 5 Labels
 		lineageTag: f92476fd-b262-5bf1-a675-6e99e0c6bbd8
 
 	measure 'Customers vs PY Label' =
 			VAR _d = [Active Customers YoY %]
-			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
+			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.0%;-0.0%" ) & " vs same period last year" )
 		displayFolder: 5 Labels
 		lineageTag: 5b28858d-fdf1-5249-b528-2661285af995
 
 	measure 'Return Rate vs PY Label' =
 			VAR _d = [Return Rate Change (pp)]
-			RETURN IF ( ISBLANK ( _d ), "No full prior-year period", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )
+			RETURN IF ( ISBLANK ( _d ), "Select one year to compare with the prior year", FORMAT ( _d, "+0.00;-0.00" ) & " pp vs same period last year" )
 		displayFolder: 5 Labels
 		lineageTag: 324cda93-8321-57fa-848d-f7638d28b7ee
 
@@ -238,13 +268,13 @@ table Measures
 	column Placeholder
 		dataType: string
 		isHidden
-		lineageTag: c978d78e-00b9-5cbb-a1d0-55088d08c280
+		lineageTag: ff33ce90-5c6e-5433-8781-1f2faee16f61
 		summarizeBy: none
 		sourceColumn: Placeholder
 
 		annotation SummarizationSetBy = Automatic
 
-	partition Measures = m
+	partition _Measures = m
 		mode: import
 		source = #table(type table [Placeholder = text], {})
 

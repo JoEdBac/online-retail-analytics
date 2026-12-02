@@ -3,9 +3,9 @@
   "name": "overview_15",
   "position": {
     "x": 1016,
-    "y": 136,
+    "y": 134,
     "z": 1500,
-    "height": 72,
+    "height": 70,
     "width": 240,
     "tabOrder": 1500
   },
@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Return Rate"
                 }
               },
-              "queryRef": "Measures.Return Rate",
+              "queryRef": "_Measures.Return Rate",
               "nativeQueryRef": "Return Rate",
               "displayName": "Return rate"
             }
@@ -133,6 +133,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'tt_sales'"
+                }
+              }
+            },
+            "showChartSpecificTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
