@@ -33,12 +33,12 @@ Two years of invoice lines from a UK online gift-ware wholesaler (UCI Online Ret
 online-retail-analytics/
 ├── notebooks/            01-06, executed
 ├── powerbi/              .pbix, .pbit, PBIP source, generator, schema validator, docs
-├── src/retail_pipeline/  extract → bronze → silver → gold → validate → export (tested Python + DuckDB SQL)
+├── src/retail_pipeline/  pipeline code: extract → bronze → silver → gold → checks
 ├── config/
 │   ├── pipeline.yaml     source URL, paths, quality thresholds
-│   └── mappings/         source_to_target, country, stock-code class and product-category rules
-├── data/                 raw/ bronze/ silver/ gold/  (rebuilt by the pipeline; only small Gold CSVs are committed)
-├── docs/                 architecture, lineage, metrics, challenges, issue log, QA, Excel deliverables, screenshots
+│   └── mappings/         source-to-target and classification rules
+├── data/                 raw, bronze, silver, gold (rebuilt; small Gold CSVs committed)
+├── docs/                 architecture, lineage, metrics, challenges, QA, Excel files
 ├── reports/              data quality report, KPI reference values, run log
 ├── tests/                41 tests, including DAX tests against the live model
 └── scripts/              notebook and documentation generators
