@@ -74,18 +74,39 @@ M_TYPES = {"int64": "Int64.Type", "double": "type number", "string": "type text"
 
 GBP, GBP0, PCT, INT = "\\£#,0.00", "\\£#,0", "0.0%", "#,0"
 
-def prior_year(expr: str) -> str:
-    """Same calendar dates one year earlier.
-
-    SAMEPERIODLASTYEAR is not used: dim_date ends on 9 Dec 2011, so DAX treats
-    1-9 Dec 2011 as a complete month and compares it with all of Dec 2010.
-    """
-    return f"""IF (
+PRIOR_YEAR_LOGIC = """IF (
     [Prior Year Available] = 1,
     VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
     VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-    RETURN CALCULATE ( {expr}, DATESBETWEEN ( dim_date[date], _from, _to ) )
+    RETURN CALCULATE ( SELECTEDMEASURE (), DATESBETWEEN ( dim_date[date], _from, _to ) )
 )"""
+
+
+def prior_year(expr: str) -> str:
+    """Delegate to the 'Prior year' item of the Time Comparison calculation group."""
+    return f"CALCULATE ( {expr}, 'Time Comparison'[Comparison] = \"Prior year\" )"
+
+
+# Calculation group items: (name, ordinal, expression, format string expression or None).
+# 'Prior year' shifts dates explicitly instead of SAMEPERIODLASTYEAR: dim_date ends on 9 Dec 2011,
+# so DAX would treat 1-9 Dec 2011 as a complete month and compare it with all of Dec 2010.
+TIME_ITEMS = [
+    ("Current", 0, "SELECTEDMEASURE ()", None),
+    ("Prior year", 1, PRIOR_YEAR_LOGIC, None),
+    ("YoY change", 2, """VAR _current = SELECTEDMEASURE ()
+VAR _prior = CALCULATE ( SELECTEDMEASURE (), 'Time Comparison'[Comparison] = "Prior year" )
+RETURN IF ( NOT ISBLANK ( _prior ), _current - _prior )""", None),
+    ("YoY %", 3, """VAR _current = SELECTEDMEASURE ()
+VAR _prior = CALCULATE ( SELECTEDMEASURE (), 'Time Comparison'[Comparison] = "Prior year" )
+RETURN DIVIDE ( _current - _prior, _prior )""", '"+0.0%;-0.0%;0.0%"'),
+]
+
+
+
+
+# Field parameter rows: (label shown to the viewer, measure)
+METRICS = [("Net sales", "Net Sales"), ("Orders", "Orders"), ("Average order value", "Avg Order Value"),
+           ("Active customers", "Active Customers"), ("Return rate", "Return Rate")]
 
 
 # (name, folder, format, expression, description)
@@ -291,6 +312,12 @@ RETURN
 RETURN
     FORMAT ( 1 - [Identified Sales Share], "0%" ) & " of sales have no customer ID. Largest market abroad: "
         & _topIntl & "." """, ""),
+    ("Trend Title", "5 Labels", None,
+     "\"When: \" & SWITCH ( SELECTEDVALUE ( Metric[Metric Order], 0 ), "
+     + ", ".join(f'{i}, "{label.lower()}"' for i, (label, _) in enumerate(METRICS))
+     + ' ) & " by month"',
+     "Title for the overview trend chart. Reads the hidden order column: the parameter's display column is "
+     "part of a composite key with its fields column, so SELECTEDVALUE on it fails."),
     ("Selection Label", "5 Labels", None,
      """VAR _years = CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC )
 VAR _from = FORMAT ( MIN ( dim_date[date] ), "mmm d, yyyy" )
@@ -366,12 +393,12 @@ def write_model(gold_folder: str) -> None:
     (d / "tables").mkdir(parents=True, exist_ok=True)
     (SM / "definition.pbism").write_text(json.dumps({"version": "4.2", "settings": {}}, indent=2), encoding="utf-8")
     (d / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n", encoding="utf-8")
-    tables = list(COLUMNS) + ["_Measures"]
+    tables = list(COLUMNS) + ["_Measures", "Time Comparison", "Metric"]
     (d / "model.tmdl").write_text(
-        "model Model\n\tculture: en-GB\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n"
+        "model Model\n\tculture: en-GB\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tdiscourageImplicitMeasures\n"
         "\tsourceQueryCulture: en-GB\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n"
         "annotation PBI_QueryOrder = " + json.dumps(["GoldFolder"] + tables) + "\n\n"
-        + "\n".join(f"ref table {t}" for t in tables) + "\n", encoding="utf-8")
+        + "\n".join(f"ref table '{t}'" if " " in t else f"ref table {t}" for t in tables) + "\n", encoding="utf-8")
     gold = gold_folder.replace("\\", "\\\\")
     (d / "expressions.tmdl").write_text(
         f'expression GoldFolder = "{gold}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]\n'
@@ -416,11 +443,54 @@ def write_model(gold_folder: str) -> None:
 """)
     (d / "tables" / "_Measures.tmdl").write_text("\n".join(parts), encoding="utf-8")
 
+    write_time_comparison(d)
+    write_metric_parameter(d)
+
     rels = []
     for fk, dim in [("date_key", "dim_date"), ("product_key", "dim_product"),
                     ("customer_key", "dim_customer"), ("country_key", "dim_country")]:
         rels.append(f"relationship {tag('rel', fk)}\n\tfromColumn: fact_sales.{fk}\n\ttoColumn: {dim}.{fk}\n")
     (d / "relationships.tmdl").write_text("\n".join(rels), encoding="utf-8")
+
+
+def indent(expr: str, tabs: int) -> str:
+    return "\n".join("\t" * tabs + ln for ln in expr.splitlines())
+
+
+def write_time_comparison(d: Path) -> None:
+    items = []
+    for name, ordinal, expr, fmt in TIME_ITEMS:
+        block = f"\t\tcalculationItem '{name}' =\n{indent(expr, 4)}\n\t\t\tordinal: {ordinal}\n"
+        if fmt:
+            block += f"\t\t\tformatStringDefinition = {fmt}\n"
+        items.append(block)
+    body = (f"table 'Time Comparison'\n\tlineageTag: {tag('Time Comparison')}\n\n"
+            "\tcalculationGroup\n\t\tprecedence: 10\n\n" + "\n".join(items) + "\n"
+            f"\tcolumn Comparison\n\t\tdataType: string\n\t\tlineageTag: {tag('Time Comparison', 'Comparison')}\n"
+            "\t\tsummarizeBy: none\n\t\tsourceColumn: Name\n\t\tsortByColumn: Ordinal\n\n"
+            "\t\tannotation SummarizationSetBy = Automatic\n\n"
+            f"\tcolumn Ordinal\n\t\tdataType: int64\n\t\tisHidden\n\t\tlineageTag: {tag('Time Comparison', 'Ordinal')}\n"
+            "\t\tsummarizeBy: sum\n\t\tsourceColumn: Ordinal\n\n\t\tannotation SummarizationSetBy = Automatic\n")
+    (d / "tables" / "Time Comparison.tmdl").write_text(body, encoding="utf-8")
+
+
+def write_metric_parameter(d: Path) -> None:
+    rows = ",\n".join(f"(\"{label}\", NAMEOF ( '_Measures'[{m}] ), {i})" for i, (label, m) in enumerate(METRICS))
+    body = (f"table Metric\n\tlineageTag: {tag('Metric')}\n\n"
+            f"\tcolumn Metric\n\t\tdataType: string\n\t\tlineageTag: {tag('Metric', 'Metric')}\n"
+            "\t\tsummarizeBy: none\n\t\tsourceColumn: [Value1]\n\t\tsortByColumn: 'Metric Order'\n\n"
+            "\t\trelatedColumnDetails\n\t\t\tgroupByColumn: 'Metric Fields'\n\n"
+            "\t\tannotation SummarizationSetBy = Automatic\n\n"
+            f"\tcolumn 'Metric Fields'\n\t\tdataType: string\n\t\tisHidden\n\t\tlineageTag: {tag('Metric', 'Fields')}\n"
+            "\t\tsummarizeBy: none\n\t\tsourceColumn: [Value2]\n\t\tsortByColumn: 'Metric Order'\n\n"
+            "\t\textendedProperty ParameterMetadata =\n\t\t\t\t{\n\t\t\t\t  \"version\": 3,\n\t\t\t\t  \"kind\": 2\n\t\t\t\t}\n\n"
+            "\t\tannotation SummarizationSetBy = Automatic\n\n"
+            f"\tcolumn 'Metric Order'\n\t\tdataType: int64\n\t\tisHidden\n\t\tlineageTag: {tag('Metric', 'Order')}\n"
+            "\t\tsummarizeBy: sum\n\t\tsourceColumn: [Value3]\n\n\t\tannotation SummarizationSetBy = Automatic\n\n"
+            "\tpartition Metric = calculated\n\t\tmode: import\n\t\tsource =\n\t\t\t\t{\n"
+            + indent(rows, 5) + "\n\t\t\t\t}\n\n"
+            "\tannotation PBI_Id = " + tag("Metric", "param").replace("-", "") + "\n")
+    (d / "tables" / "Metric.tmdl").write_text(body, encoding="utf-8")
 
 
 # -------------------------------------------------------------------------- report
@@ -688,17 +758,40 @@ def build_pages() -> list[Page]:
     for i, (m, label, prefix) in enumerate(kpis):
         p.kpi_tile(24 + i * 248, kpi_y, 240, m, label, TT_CUST if prefix == "Customers" else TT_SALES,
                    trend=(f"{prefix} vs PY Label", f"{prefix} Trend Color"))
-    p.add("lineChart", 24, body_y, 760, 210, title="When: net sales by month",
-          subtitle="Grey line is the same month a year earlier. December 2011 only runs to the 9th.",
-          roles={"Category": [MONTH],
-                 "Y": [(measure("Net Sales"), "Net sales"), (measure("Net Sales PY"), "Same month last year")]},
-          tooltip_page=TT_SALES,
-          objects={"dataPoint": [{"properties": {"fill": color(TEAL)}, "selector": {"metadata": "_Measures.Net Sales"}},
-                                 {"properties": {"fill": color("#B8BFCC")}, "selector": {"metadata": "_Measures.Net Sales PY"}}],
-                   "lineStyles": [{"properties": {"strokeWidth": lit(3)}, "selector": {"metadata": "_Measures.Net Sales"}}],
-                   "legend": [{"properties": {"show": lit(False)}}],
-                   "categoryAxis": [{"properties": {"showAxisTitle": lit(False)}}],
-                   "valueAxis": [{"properties": {"showAxisTitle": lit(False), "gridlineShow": lit(False)}}]})
+    trend = p.add("lineChart", 24, body_y + 40, 760, 170,
+                  subtitle="Grey line is the same month a year earlier. December 2011 only runs to the 9th.",
+                  roles={"Category": [MONTH], "Series": [(column("Time Comparison", "Comparison"), "Period")]},
+                  tooltip_page=TT_SALES,
+                  objects={"lineStyles": [{"properties": {"strokeWidth": lit(3)}}],
+                           "legend": [{"properties": {"show": lit(False)}}],
+                           "categoryAxis": [{"properties": {"showAxisTitle": lit(False)}}],
+                           "valueAxis": [{"properties": {"showAxisTitle": lit(False), "gridlineShow": lit(False)}}]})
+    # Field parameter on the value axis: the Metric slicer decides which measure is plotted, and the
+    # Time Comparison calculation group splits it into this year and the same dates a year earlier.
+    trend["visual"]["query"]["queryState"]["Y"] = {
+        "projections": [proj(measure("Net Sales"), "Net sales")],
+        "fieldParameters": [{"parameterExpr": column("Metric", "Metric"), "index": 0, "length": 1}]}
+    trend["visual"]["visualContainerObjects"]["title"] = [{"properties": {
+        "show": lit(True), "text": {"expr": measure("Trend Title")}, "fontSize": lit(11),
+        "fontColor": color(INK), "bold": lit(True)}}]
+    trend["filterConfig"] = {"filters": [{
+        "name": "current_and_prior", "field": column("Time Comparison", "Comparison"), "type": "Categorical",
+        "filter": {"Version": 2, "From": [{"Name": "t", "Entity": "Time Comparison", "Type": 0}],
+                   "Where": [{"Condition": {"In": {
+                       "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": "Comparison"}}],
+                       "Values": [[{"Literal": {"Value": "'Current'"}}], [{"Literal": {"Value": "'Prior year'"}}]]}}}]}}]}
+    metric = p.add("slicer", 24, body_y, 760, 34, roles={"Values": [(column("Metric", "Metric"), "Metric")]}, objects={
+        "data": [{"properties": {"mode": lit("Basic")}}],
+        "header": [NO],
+        "selection": [{"properties": {"singleSelect": lit(True), "strictSingleSelect": lit(True)}}],
+        "items": [{"properties": {"fontSize": lit(10), "fontColor": color(INK)}}],
+        "general": [{"properties": {"orientation": lit(1), "filter": {"filter": {
+            "Version": 2, "From": [{"Name": "m", "Entity": "Metric", "Type": 0}],
+            "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "m"}}, "Property": "Metric"}}],
+                "Values": [[{"Literal": {"Value": "'Net sales'"}}]]}}}]}}}}],
+    }, container={"title": [NO],
+                  "padding": [{"properties": {"top": lit(4), "bottom": lit(4), "left": lit(10), "right": lit(10)}}]})
     p.ranked_bars(792, body_y, 464, 446, "What: net sales by product category",
                   "Leader highlighted. Right-click a bar to open the category's products.",
                   CATEGORY, "Net Sales", "Net sales")
@@ -849,7 +942,7 @@ def build_pages() -> list[Page]:
 
 THEME = {
     "name": "RetailAnalytics",
-    "dataColors": [TEAL, INK, AMBER, "#7A9E7E", "#9FC9CF", "#B8BFCC", "#8C5E58", "#4B6584"],
+    "dataColors": [TEAL, "#B8BFCC", AMBER, INK, "#7A9E7E", "#9FC9CF", "#B8BFCC", "#8C5E58", "#4B6584"],
     "foreground": INK, "background": "#FFFFFF", "tableAccent": TEAL,
     "textClasses": {
         "label": {"fontFace": "Segoe UI", "fontSize": 9, "color": GREY},

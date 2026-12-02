@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "overview_28",
   "position": {
-    "x": 404,
+    "x": 24,
     "y": 472,
     "z": 2800,
     "height": 228,
-    "width": 380,
+    "width": 372,
     "tabOrder": 2800
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "dim_country"
                     }
                   },
-                  "Property": "country_name"
+                  "Property": "region"
                 }
               },
-              "queryRef": "dim_country.country_name",
-              "nativeQueryRef": "country_name",
-              "displayName": "Country"
+              "queryRef": "dim_country.region",
+              "nativeQueryRef": "region",
+              "displayName": "Region"
             }
           ]
         },
@@ -42,11 +42,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Intl Net Sales Top 8"
+                  "Property": "Net Sales"
                 }
               },
-              "queryRef": "_Measures.Intl Net Sales Top 8",
-              "nativeQueryRef": "Intl Net Sales Top 8",
+              "queryRef": "_Measures.Net Sales",
+              "nativeQueryRef": "Net Sales",
               "displayName": "Net sales"
             }
           ]
@@ -62,7 +62,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Intl Net Sales Top 8"
+                "Property": "Net Sales"
               }
             },
             "direction": "Descending"
@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where abroad: top 8 countries'"
+                  "Value": "'Where: net sales by region'"
                 }
               }
             },
@@ -271,62 +271,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "intl_only",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_country"
-              }
-            },
-            "Property": "market"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "c",
-              "Entity": "dim_country",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "c"
-                          }
-                        },
-                        "Property": "market"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'International'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   }
 }

@@ -1,0 +1,49 @@
+table 'Time Comparison'
+	lineageTag: af33d567-7f5f-5bec-8f62-12fe51e63046
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem 'Current' =
+				SELECTEDMEASURE ()
+			ordinal: 0
+
+		calculationItem 'Prior year' =
+				IF (
+				    [Prior Year Available] = 1,
+				    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
+				    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
+				    RETURN CALCULATE ( SELECTEDMEASURE (), DATESBETWEEN ( dim_date[date], _from, _to ) )
+				)
+			ordinal: 1
+
+		calculationItem 'YoY change' =
+				VAR _current = SELECTEDMEASURE ()
+				VAR _prior = CALCULATE ( SELECTEDMEASURE (), 'Time Comparison'[Comparison] = "Prior year" )
+				RETURN IF ( NOT ISBLANK ( _prior ), _current - _prior )
+			ordinal: 2
+
+		calculationItem 'YoY %' =
+				VAR _current = SELECTEDMEASURE ()
+				VAR _prior = CALCULATE ( SELECTEDMEASURE (), 'Time Comparison'[Comparison] = "Prior year" )
+				RETURN DIVIDE ( _current - _prior, _prior )
+			ordinal: 3
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+	column Comparison
+		dataType: string
+		lineageTag: 7d1ee1a9-85cd-5af9-8e26-0acc1e471870
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		lineageTag: 68fead7d-830f-558d-9513-4dd718392d20
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic

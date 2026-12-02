@@ -131,13 +131,7 @@ table _Measures
 		lineageTag: f4470f94-7480-5df0-a786-7e4866206215
 
 	/// Net Sales for the same dates one year earlier. Blank when that period is not fully covered.
-	measure 'Net Sales PY' =
-			IF (
-			    [Prior Year Available] = 1,
-			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
-			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-			    RETURN CALCULATE ( [Net Sales], DATESBETWEEN ( dim_date[date], _from, _to ) )
-			)
+	measure 'Net Sales PY' = CALCULATE ( [Net Sales], 'Time Comparison'[Comparison] = "Prior year" )
 		formatString: \£#,0
 		displayFolder: 3 Prior year
 		lineageTag: f43b8249-e157-5fe8-87cb-2cfdd61479f7
@@ -148,13 +142,7 @@ table _Measures
 		displayFolder: 3 Prior year
 		lineageTag: d94bf2bb-7197-5f70-b131-d4984bd3d816
 
-	measure 'Orders PY' =
-			IF (
-			    [Prior Year Available] = 1,
-			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
-			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-			    RETURN CALCULATE ( [Orders], DATESBETWEEN ( dim_date[date], _from, _to ) )
-			)
+	measure 'Orders PY' = CALCULATE ( [Orders], 'Time Comparison'[Comparison] = "Prior year" )
 		formatString: #,0
 		displayFolder: 3 Prior year
 		lineageTag: 897fd286-5b26-5376-b25f-104fbfb1bac5
@@ -164,13 +152,7 @@ table _Measures
 		displayFolder: 3 Prior year
 		lineageTag: 567362d7-b1f0-5d25-90fc-1dabce7b5555
 
-	measure 'Avg Order Value PY' =
-			IF (
-			    [Prior Year Available] = 1,
-			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
-			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-			    RETURN CALCULATE ( [Avg Order Value], DATESBETWEEN ( dim_date[date], _from, _to ) )
-			)
+	measure 'Avg Order Value PY' = CALCULATE ( [Avg Order Value], 'Time Comparison'[Comparison] = "Prior year" )
 		formatString: \£#,0.00
 		displayFolder: 3 Prior year
 		lineageTag: 68fc611b-b330-59f2-85b9-6857aea2824c
@@ -180,13 +162,7 @@ table _Measures
 		displayFolder: 3 Prior year
 		lineageTag: d31de16a-809a-5940-b924-430a05dcfbcc
 
-	measure 'Return Rate PY' =
-			IF (
-			    [Prior Year Available] = 1,
-			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
-			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-			    RETURN CALCULATE ( [Return Rate], DATESBETWEEN ( dim_date[date], _from, _to ) )
-			)
+	measure 'Return Rate PY' = CALCULATE ( [Return Rate], 'Time Comparison'[Comparison] = "Prior year" )
 		formatString: 0.00%
 		displayFolder: 3 Prior year
 		lineageTag: 6a8dff9b-edec-5863-b5a9-36da5360c143
@@ -197,13 +173,7 @@ table _Measures
 		displayFolder: 3 Prior year
 		lineageTag: 32c6208a-eb35-5c29-9cc8-8f1879f8ed93
 
-	measure 'Active Customers PY' =
-			IF (
-			    [Prior Year Available] = 1,
-			    VAR _from = EDATE ( MIN ( dim_date[date] ), -12 )
-			    VAR _to = EDATE ( MAX ( dim_date[date] ), -12 )
-			    RETURN CALCULATE ( [Active Customers], DATESBETWEEN ( dim_date[date], _from, _to ) )
-			)
+	measure 'Active Customers PY' = CALCULATE ( [Active Customers], 'Time Comparison'[Comparison] = "Prior year" )
 		formatString: #,0
 		displayFolder: 3 Prior year
 		lineageTag: fde26862-d7c0-5f99-889d-90ac6f6aefb4
@@ -387,6 +357,11 @@ table _Measures
 			        & _topIntl & "." 
 		displayFolder: 7 Narrative
 		lineageTag: 51ed5c2b-f553-5e92-9277-c5bdf553dbbe
+
+	/// Title for the overview trend chart. Reads the hidden order column: the parameter's display column is part of a composite key with its fields column, so SELECTEDVALUE on it fails.
+	measure 'Trend Title' = "When: " & SWITCH ( SELECTEDVALUE ( Metric[Metric Order], 0 ), 0, "net sales", 1, "orders", 2, "average order value", 3, "active customers", 4, "return rate" ) & " by month"
+		displayFolder: 5 Labels
+		lineageTag: 52cd3714-77de-5529-95df-026033a74666
 
 	/// Date range in the current filter context.
 	measure 'Selection Label' =

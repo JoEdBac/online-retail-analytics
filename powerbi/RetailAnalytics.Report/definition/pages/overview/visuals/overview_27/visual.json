@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "overview_27",
   "position": {
-    "x": 24,
-    "y": 472,
+    "x": 792,
+    "y": 254,
     "z": 2700,
-    "height": 228,
-    "width": 372,
+    "height": 446,
+    "width": 464,
     "tabOrder": 2700
   },
   "visual": {
@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_country"
+                      "Entity": "dim_product"
                     }
                   },
-                  "Property": "region"
+                  "Property": "product_category"
                 }
               },
-              "queryRef": "dim_country.region",
-              "nativeQueryRef": "region",
-              "displayName": "Region"
+              "queryRef": "dim_product.product_category",
+              "nativeQueryRef": "product_category",
+              "displayName": "Category"
             }
           ]
         },
@@ -203,7 +203,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where: net sales by region'"
+                  "Value": "'What: net sales by product category'"
                 }
               }
             },
@@ -229,6 +229,44 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Leader highlighted. Right-click a bar to open the category''s products.'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#6B7280'"
+                    }
+                  }
                 }
               }
             }

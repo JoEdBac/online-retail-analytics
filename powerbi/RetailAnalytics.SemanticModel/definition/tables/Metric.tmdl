@@ -1,0 +1,52 @@
+table Metric
+	lineageTag: d55c8514-1b6e-5b30-8a45-672f3cfdbbee
+
+	column Metric
+		dataType: string
+		lineageTag: 3ba29dd9-aeac-51c4-9a46-f9934778a47e
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Fields'
+		dataType: string
+		isHidden
+		lineageTag: 71748369-a6ba-5a14-b9f7-df4fe73dcde1
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Order'
+		dataType: int64
+		isHidden
+		lineageTag: 4518daeb-2929-5360-b51f-8456d2b1ffa7
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+					("Net sales", NAMEOF ( '_Measures'[Net Sales] ), 0),
+					("Orders", NAMEOF ( '_Measures'[Orders] ), 1),
+					("Average order value", NAMEOF ( '_Measures'[Avg Order Value] ), 2),
+					("Active customers", NAMEOF ( '_Measures'[Active Customers] ), 3),
+					("Return rate", NAMEOF ( '_Measures'[Return Rate] ), 4)
+				}
+
+	annotation PBI_Id = 985699578e44528983cba8a14de5fcf1

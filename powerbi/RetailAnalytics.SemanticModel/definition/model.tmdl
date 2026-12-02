@@ -1,12 +1,13 @@
 model Model
 	culture: en-GB
 	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
 	sourceQueryCulture: en-GB
 	dataAccessOptions
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["GoldFolder", "fact_sales", "dim_date", "dim_product", "dim_customer", "dim_country", "_Measures"]
+annotation PBI_QueryOrder = ["GoldFolder", "fact_sales", "dim_date", "dim_product", "dim_customer", "dim_country", "_Measures", "Time Comparison", "Metric"]
 
 ref table fact_sales
 ref table dim_date
@@ -14,3 +15,5 @@ ref table dim_product
 ref table dim_customer
 ref table dim_country
 ref table _Measures
+ref table 'Time Comparison'
+ref table Metric
