@@ -68,21 +68,6 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Net Sales % of Selection"
-                }
-              },
-              "queryRef": "_Measures.Net Sales % of Selection",
-              "nativeQueryRef": "Net Sales % of Selection",
-              "displayName": "Share"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
                   "Property": "Return Rate"
                 }
               },
@@ -119,7 +104,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "125.0D"
+                  "Value": "160.0D"
                 }
               }
             }
@@ -133,7 +118,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "82.0D"
+                  "Value": "88.0D"
                 }
               }
             }
@@ -147,7 +132,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "82.0D"
+                  "Value": "88.0D"
                 }
               }
             }
@@ -161,21 +146,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "54.0D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Measures.Net Sales % of Selection"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "77.0D"
+                  "Value": "84.0D"
                 }
               }
             }

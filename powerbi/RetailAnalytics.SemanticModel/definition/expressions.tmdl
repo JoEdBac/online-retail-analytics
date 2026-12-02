@@ -1,4 +1,4 @@
-expression GoldFolder = "C:\\online-retail-analytics\\data\\gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression GoldFolder = "C:\online-retail-analytics\data\gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: aed82a06-c2ed-5796-97c1-8ab679158f99
 
 	annotation PBI_ResultType = Text
