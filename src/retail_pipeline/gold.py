@@ -8,8 +8,6 @@ from .config import Settings, get_logger
 
 log = get_logger(__name__)
 
-UNKNOWN_KEY = -1
-
 GOLD_SQL = {
     "dim_date": """
         select
@@ -163,19 +161,24 @@ BUILD_ORDER = ["dim_date", "dim_country", "dim_product", "dim_customer", "fact_s
                "agg_monthly_category_country"]
 
 
-def build_gold(settings: Settings) -> dict[str, pd.DataFrame]:
-    silver = pd.read_parquet(settings.path("silver") / "sales_lines.parquet")
-    gold_lines = silver[silver["exclusion_reason"].isna()].copy()
-    log.info("gold input: %d of %d silver lines", len(gold_lines), len(silver))
-
+def build_tables(gold_lines: pd.DataFrame) -> dict[str, pd.DataFrame]:
     con = duckdb.connect()
     con.register("gold_lines", gold_lines)
-    out_dir = settings.path("gold")
     tables: dict[str, pd.DataFrame] = {}
     for name in BUILD_ORDER:
         df = con.sql(GOLD_SQL[name]).df()
         con.register(name, df)
         tables[name] = df
+    return tables
+
+
+def build_gold(settings: Settings) -> dict[str, pd.DataFrame]:
+    silver = pd.read_parquet(settings.path("silver") / "sales_lines.parquet")
+    gold_lines = silver[silver["exclusion_reason"].isna()].copy()
+    log.info("gold input: %d of %d silver lines", len(gold_lines), len(silver))
+    tables = build_tables(gold_lines)
+    out_dir = settings.path("gold")
+    for name, df in tables.items():
         df.to_parquet(out_dir / f"{name}.parquet", index=False)
         log.info("gold %-30s %9d rows", name, len(df))
     return tables

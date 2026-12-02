@@ -92,10 +92,9 @@ from flagged
 """
 
 
-def build_silver(settings: Settings) -> pd.DataFrame:
-    maps = load_mappings(settings)
+def transform_silver(bronze: pd.DataFrame, maps: dict[str, pd.DataFrame]) -> pd.DataFrame:
     con = duckdb.connect()
-    con.register("bronze", pd.read_parquet(settings.path("bronze") / "online_retail_lines.parquet"))
+    con.register("bronze", bronze)
     for name, frame in maps.items():
         con.register(name, frame)
 
@@ -110,8 +109,14 @@ def build_silver(settings: Settings) -> pd.DataFrame:
         raise UnmappedValueError(f"countries without a mapping: {sorted(unmapped_countries)}")
 
     silver["product_category"] = _classify_products(con, silver)
+    silver = silver.sort_values(["source_sheet", "source_row"], ignore_index=True)
     silver.insert(0, "sales_line_id", range(1, len(silver) + 1))
+    return silver
 
+
+def build_silver(settings: Settings) -> pd.DataFrame:
+    bronze = pd.read_parquet(settings.path("bronze") / "online_retail_lines.parquet")
+    silver = transform_silver(bronze, load_mappings(settings))
     out = settings.path("silver") / "sales_lines.parquet"
     silver.to_parquet(out, index=False)
     log.info("silver written: %d rows (%d excluded) -> %s",
