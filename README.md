@@ -112,11 +112,10 @@ Full write-ups, with investigation steps and commits, are in [docs/challenges_an
 | Surrogate keys changed between runs | IDs assigned in DuckDB's parallel output order | Sort by source sheet and row first | Shuffled-input test |
 | Power BI showed 2011 at -1.3% vs last year; pandas said +2.7% | `SAMEPERIODLASTYEAR` treated 1-9 Dec 2011 as the whole month | Explicit date shift in a calculation group; date table bounded to data | DAX test matches pandas to the penny |
 | A category ranked behind itself on the drill-through page | Floating-point difference between two evaluations of the same sum | Rank on penny-rounded values everywhere | DAX test on all 13 categories |
-| `Measures` table rejected by Power BI | Reserved name | Renamed `_Measures` | Model loads |
 
 ## Known limitations
 
-- Report-page tooltips are built and bound but were not visually confirmed: in testing, hovering a chart showed the default tooltip (ISSUE-015). Hover a chart in Power BI Desktop to check.
+- Report-page tooltips are built and bound but were not visually confirmed: in testing, hovering a chart showed the default tooltip. Hover a chart in Power BI Desktop to check.
 - Location is country only. The source has no city or UK region, and the UK is 84% of 2011 net sales.
 - 22% of lines have no customer ID; customer KPIs cover identified customers only.
 - Product categories come from keyword rules; 4.6% of merchandise revenue stays unclassified.
