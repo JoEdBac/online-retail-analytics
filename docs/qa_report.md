@@ -30,7 +30,7 @@ All six notebooks run top to bottom locally with `jupyter nbconvert --execute` (
 | Metric picker switches the trend chart and its title (net sales, orders, AOV, customers, return rate) | pass |
 | Drill-through from a category bar opens Category Detail filtered to it (Kitchen & Dining #1 of 13, Lighting & Candles #4 of 13) | pass |
 | No scroll bars or clipped text on the three story pages at 1280×720 | pass |
-| Report-page tooltips render on hover | **not confirmed** (ISSUE-015) |
+| Report-page tooltips render on hover | **not confirmed** |
 | `.pbix` saved and reopened with data | pass |
 | `.pbit` template saved | pass; prompts for `GoldFolder` |
 

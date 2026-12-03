@@ -16,7 +16,6 @@
 | ISSUE-012 | Power BI | `SAMEPERIODLASTYEAR` compared 1-9 Dec 2011 with all of Dec 2010 (YoY -1.3% instead of +2.7%) | High | Explicit date shift in a calculation group; date table bounded to data | Resolved | ebf5caa, 6de7253 |
 | ISSUE-013 | Power BI | Category rank off by one (floating-point comparison) | Medium | Penny rounding in all ranking measures; DAX test | Resolved | 4a45b9a |
 | ISSUE-014 | Power BI | Field parameter display column used alone in a measure | Low | Read the hidden order column | Resolved | 6de7253 |
-| ISSUE-015 | Power BI | Report-page tooltips not confirmed on hover | Medium | Binding verified in saved files; needs a manual hover check | Open | n/a |
 | ISSUE-016 | Power BI | `.pbix` and `.pbit` store the builder's local Gold path as the `GoldFolder` default | Low | `.pbit` prompts for the path on open; committed TMDL uses a neutral path | Accepted | n/a |
 | ISSUE-017 | Data | Two single cancelled bulk orders (80,995 and 74,215 units) inflate gross sales and return rate in Jan and Dec 2011 | Info | Left in the data (they are real transactions); explained in docs | Accepted | n/a |
 | ISSUE-018 | Gold | RFM `ntile` split tied customers across scores by row order | Medium | Percentile bands; tie test | Resolved | 3a4fff4 |

@@ -106,4 +106,4 @@ Every entry below happened while building this project. Commit references point 
 
 ## 13. Report-page tooltips not confirmed visually
 
-**Status: open.** The tooltip pages exist, are bound to the visuals, and Power BI Desktop saves the binding exactly as the generator writes it. In testing, hovering a chart still showed the default tooltip, even with a tooltip page created in the Power BI UI, so the cause is not yet isolated. See the issue log.
+**Status: open.** The tooltip pages exist, are bound to the visuals, and Power BI Desktop saves the binding exactly as the generator writes it. In testing, hovering a chart still showed the default tooltip, even with a tooltip page created in the Power BI UI, so the cause is not yet isolated.

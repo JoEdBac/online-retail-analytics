@@ -41,7 +41,7 @@ Right-click any category bar → Drill through → Category Detail. It shows the
 
 ## Tooltip pages
 
-"Tooltip Sales" and "Tooltip Customers" add context on hover: net and gross sales, returns, return rate, orders, AOV, prior-year value and change, and share of the current selection. They're bound to the charts but not yet visually confirmed (see ISSUE-015).
+"Tooltip Sales" and "Tooltip Customers" add context on hover: net and gross sales, returns, return rate, orders, AOV, prior-year value and change, and share of the current selection. They're bound to the charts but not yet visually confirmed.
 
 ## Interactions worth trying
 
